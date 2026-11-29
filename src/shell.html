@@ -8,7 +8,8 @@
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<script>(function(){var s=null;try{s=localStorage.getItem("ift-style");}catch(e){}document.documentElement.dataset.style=(s==="bento"||s==="edito")?s:"edito";})();</script>
 <style>
 /* Layout : application à onglets — barre de commande, vues en grille 12 colonnes, fiches en panneau latéral. */
 :root {
@@ -450,17 +451,198 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 @media (max-width: 620px) { .explore { grid-template-columns: 1fr; } }
 .head-links { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
 .d-top #dPage { text-decoration: none; }
+/* ---------- styles du site : « Édito » et « Bento » (html[data-style]), chacun en clair et en sombre ---------- */
+:root[data-style="edito"] {
+  --bg: #FFFFFF; --bg-2: #FFFFFF; --bg-3: #F2F1EE;
+  --line: rgba(17, 17, 17, 0.13); --line-strong: rgba(17, 17, 17, 0.42);
+  --fg: #111111; --muted: #5A5A5A; --accent: #C8231A; --accent-ink: #FFFFFF;
+  --signal: #1F4FA3; --warn: #B4452C; --ok: #2E7D4F;
+  --shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.28);
+  --s0: #1F4FA3; --s1: #3F7F8C; --s2: #6B8E3A; --s3: #A8821A; --s4: #C8231A; --s5: #8C3B6B; --s6: #5A5A5A;
+  --f-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --f-body: "Inter Tight", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "Inter Tight", "Helvetica Neue", system-ui, sans-serif;
+  --r: 0px; --maxw: 1280px;
+  color-scheme: light;
+}
+:root[data-style="bento"] {
+  --bg: #ECECEA; --bg-2: #FFFFFF; --bg-3: #F4F4F2;
+  --line: rgba(14, 14, 16, 0.08); --line-strong: rgba(14, 14, 16, 0.18);
+  --fg: #0E0E10; --muted: #55555C; --accent: #2438F0; --accent-ink: #FFFFFF;
+  --signal: #C23A17; --warn: #C23A17; --ok: #00875F;
+  --shadow: 0 30px 70px -35px rgba(14, 14, 16, 0.3);
+  --s0: #2438F0; --s1: #FF5A36; --s2: #00A884; --s3: #F2B705; --s4: #7C8CFF; --s5: #0E0E10; --s6: #9A9AA3;
+  --f-display: "Space Grotesk", "Helvetica Neue", system-ui, sans-serif;
+  --f-body: "Inter", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "Space Grotesk", "Helvetica Neue", system-ui, sans-serif;
+  --r: 24px; --maxw: 1320px; --coral: #FF5A36;
+  color-scheme: light;
+}
+:root[data-style="edito"][data-theme="dark"] {
+  --bg: #111111; --bg-2: #151515; --bg-3: #222222;
+  --line: rgba(242, 240, 235, 0.14); --line-strong: rgba(242, 240, 235, 0.42);
+  --fg: #F2F0EB; --muted: #A6A39C; --accent: #FF5E52; --accent-ink: #111111; --signal: #93B2FF; --ok: #7FC79A;
+  --s0: #93B2FF; --s1: #6FC1C9; --s2: #9CC46A; --s3: #E3C15A; --s4: #FF5E52; --s5: #D88AB8; --s6: #A6A39C;
+  color-scheme: dark;
+}
+:root[data-style="bento"][data-theme="dark"] {
+  --bg: #0E0E10; --bg-2: #1A1A1F; --bg-3: #24242B;
+  --line: rgba(244, 244, 242, 0.09); --line-strong: rgba(244, 244, 242, 0.2);
+  --fg: #F4F4F2; --muted: #A8A8B0; --accent: #7686FF; --accent-ink: #0E0E10; --signal: #FF7A5C; --ok: #3DD6A3;
+  --s0: #7686FF; --s1: #FF7A5C; --s2: #3DD6A3; --s3: #F2C94C; --s4: #B3BCFF; --s5: #F4F4F2; --s6: #6E6E78;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="edito"]:not([data-theme="light"]) {
+    --bg: #111111; --bg-2: #151515; --bg-3: #222222;
+    --line: rgba(242, 240, 235, 0.14); --line-strong: rgba(242, 240, 235, 0.42);
+    --fg: #F2F0EB; --muted: #A6A39C; --accent: #FF5E52; --accent-ink: #111111; --signal: #93B2FF; --ok: #7FC79A;
+    --s0: #93B2FF; --s1: #6FC1C9; --s2: #9CC46A; --s3: #E3C15A; --s4: #FF5E52; --s5: #D88AB8; --s6: #A6A39C;
+    color-scheme: dark;
+  }
+  :root[data-style="bento"]:not([data-theme="light"]) {
+    --bg: #0E0E10; --bg-2: #1A1A1F; --bg-3: #24242B;
+    --line: rgba(244, 244, 242, 0.09); --line-strong: rgba(244, 244, 242, 0.2);
+    --fg: #F4F4F2; --muted: #A8A8B0; --accent: #7686FF; --accent-ink: #0E0E10; --signal: #FF7A5C; --ok: #3DD6A3;
+    --s0: #7686FF; --s1: #FF7A5C; --s2: #3DD6A3; --s3: #F2C94C; --s4: #B3BCFF; --s5: #F4F4F2; --s6: #6E6E78;
+    color-scheme: dark;
+  }
+}
+.mono, .tr .r, .lrow .v, .lb .n, .kpi .v, .strip b { font-variant-numeric: tabular-nums; }
+
+/* logos et sélecteur de style */
+.brand .lg { display: none; align-items: baseline; gap: 10px; }
+[data-style="edito"] .brand .lg-edito, [data-style="bento"] .brand .lg-bento { display: inline-flex; }
+.lg-edito b { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1; }
+.lg-edito b i { font-style: normal; color: var(--accent); }
+.lg-edito small { font-family: "Inter Tight", sans-serif; font-weight: 700; font-size: .6rem; letter-spacing: .28em; color: var(--fg); }
+.lg-bento { gap: 0 !important; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.04em; }
+.lg-bento .dot { position: relative; }
+.lg-bento .dot::after { content: ""; position: absolute; left: 50%; top: .16em; width: .3em; height: .3em; margin-left: -.15em; border-radius: 50%; background: var(--coral, #FF5A36); }
+.stylesw { display: inline-flex; flex: none; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); background: var(--bg-2); }
+.stylesw button { border: 0; background: transparent; min-height: 32px; padding: 0 12px; cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.stylesw button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+[data-style="edito"] .stylesw { border-radius: 0; } [data-style="edito"] .stylesw button { border-radius: 0; }
+[data-style="bento"] .stylesw { border-radius: 99px; border-color: transparent; background: var(--bg); } [data-style="bento"] .stylesw button { border-radius: 99px; }
+@media (max-width: 720px) { .stylesw button { padding: 0 9px; } }
+
+/* ===== Édito : journal ===== */
+[data-style="edito"] body { font-size: 15.5px; }
+[data-style="edito"] .top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 3px double var(--fg); }
+[data-style="edito"] .top-row { height: 68px; }
+[data-style="edito"] .tabs { border-top: 1px solid var(--line); }
+[data-style="edito"] .tab { font-weight: 600; color: var(--fg); opacity: .62; }
+[data-style="edito"] .tab[aria-selected="true"] { opacity: 1; color: var(--accent); }
+[data-style="edito"] .tab .ct { background: transparent; color: inherit; padding: 0; }
+[data-style="edito"] .tab-ink { height: 3px; border-radius: 0; }
+[data-style="edito"] .searchbtn, [data-style="edito"] .themebtn, [data-style="edito"] .input, [data-style="edito"] .btn, [data-style="edito"] .chip, [data-style="edito"] .seg, [data-style="edito"] .seg button, [data-style="edito"] .pager button, [data-style="edito"] .copy, [data-style="edito"] .urlbox, [data-style="edito"] .iconbtn, [data-style="edito"] .qchip { border-radius: 0; }
+[data-style="edito"] h1, [data-style="edito"] h2, [data-style="edito"] h3 { font-weight: 500; letter-spacing: -0.02em; }
+[data-style="edito"] h3 { font-size: 1.45rem; }
+[data-style="edito"] .view-head { border-bottom: 1px solid var(--fg); padding-bottom: 22px; }
+[data-style="edito"] .view-head h1 { font-size: clamp(2.4rem, 5.2vw, 4.4rem); font-weight: 500; letter-spacing: -0.03em; line-height: 1.02; max-width: 20ch; }
+[data-style="edito"] .view-head h1 em { font-style: italic; color: var(--accent); }
+[data-style="edito"] .view-head .lede { font-family: var(--f-display); font-size: 1.25rem; line-height: 1.45; color: var(--fg); opacity: .8; }
+[data-style="edito"] .eyebrow, [data-style="edito"] .kpi .k, [data-style="edito"] .field label, [data-style="edito"] .tr.head, [data-style="edito"] .d-sec h4, [data-style="edito"] .facts4 span, [data-style="edito"] .kv dt { font-weight: 700; color: var(--fg); letter-spacing: .14em; }
+[data-style="edito"] .panel, [data-style="edito"] .kpi, [data-style="edito"] .strip, [data-style="edito"] .icard, [data-style="edito"] .dcard, [data-style="edito"] .vehicle, [data-style="edito"] .foreign, [data-style="edito"] .fcard, [data-style="edito"] .mcard, [data-style="edito"] .toolc, [data-style="edito"] .facts4 { background: transparent; border: 0; border-top: 2px solid var(--fg); border-radius: 0; box-shadow: none; }
+[data-style="edito"] .panel { padding: 16px 0 0; }
+[data-style="edito"] .kpi { padding: 14px 4px 10px 0; display: flex; flex-direction: column; justify-content: flex-start; }
+[data-style="edito"] .kpi:hover, [data-style="edito"] .icard:hover, [data-style="edito"] .dcard:hover { transform: none; border-top-color: var(--accent); }
+[data-style="edito"] .kpi::after { display: none; }
+[data-style="edito"] .kpi .v { font-weight: 400; letter-spacing: -0.03em; font-size: clamp(2.4rem, 4vw, 3.4rem); }
+[data-style="edito"] .kpi .deploy { border-top: 1px solid var(--line); }
+[data-style="edito"] .strip > div { border-right-color: var(--line); }
+[data-style="edito"] .strip b, [data-style="edito"] .week .big, [data-style="edito"] .dcard .big { font-weight: 400; }
+[data-style="edito"] .ticker { border-block: 1px solid var(--fg); mask-image: none; -webkit-mask-image: none; }
+[data-style="edito"] .ticker li span, [data-style="edito"] .amt, [data-style="edito"] .lrow .v { color: var(--fg); font-weight: 700; }
+[data-style="edito"] .lrow .co, [data-style="edito"] .tr .nm, [data-style="edito"] .icard .nm, [data-style="edito"] .dcard .vn { font-family: var(--f-display); font-weight: 500; font-size: 1.12rem; }
+[data-style="edito"] .tr.row:hover, [data-style="edito"] .lrow:hover { background: var(--bg-3); }
+[data-style="edito"] .lb .bar, [data-style="edito"] .hbar .t, [data-style="edito"] .crow .bar { border-radius: 0; }
+[data-style="edito"] .hbar .t i, [data-style="edito"] .crow .bar i { background: var(--fg); border-radius: 0; }
+[data-style="edito"] .lb .bar i { background: var(--fg); }
+[data-style="edito"] .stagebar { border-radius: 0; }
+[data-style="edito"] .btn-primary { background: var(--fg); border-color: var(--fg); }
+[data-style="edito"] .deploy-tag, [data-style="edito"] .pill, [data-style="edito"] .tag { border-radius: 0; letter-spacing: .08em; font-weight: 700; }
+[data-style="edito"] .mcp-top { background: transparent; border: 0; border-block: 3px double var(--fg); border-radius: 0; }
+[data-style="edito"] .mcp-top .ic { border-radius: 0; background: var(--accent); color: var(--accent-ink); }
+[data-style="edito"] .mcp-top .ic::after { border-radius: 0; }
+[data-style="edito"] .mcp-top code { border-radius: 0; color: var(--fg); border-color: var(--fg); }
+[data-style="edito"] .drawer { border-left: 3px double var(--fg); }
+[data-style="edito"] .pal-box, [data-style="edito"] .toast, [data-style="edito"] .tip { border-radius: 0; }
+[data-style="edito"] footer { border-top: 3px double var(--fg); }
+
+/* ===== Bento : blocs audacieux ===== */
+[data-style="bento"] .top { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; border: 0; padding-top: 12px; }
+[data-style="bento"] .top .wrap { background: color-mix(in srgb, var(--bg-2) 92%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 22px; padding-block: 2px 8px; box-shadow: 0 10px 30px -18px rgba(14, 14, 16, .35); }
+[data-style="bento"] .top-row { height: 60px; }
+[data-style="bento"] .tabs { gap: 4px; }
+[data-style="bento"] .tab { border-radius: 99px; padding: 9px 14px; font-weight: 600; }
+[data-style="bento"] .tab:hover { background: var(--bg-3); }
+[data-style="bento"] .tab[aria-selected="true"] { background: var(--fg); color: var(--bg); }
+[data-style="bento"] .tab[aria-selected="true"] .ct { background: color-mix(in srgb, var(--bg) 20%, transparent); color: var(--bg); }
+[data-style="bento"] .tab-ink { display: none; }
+[data-style="bento"] .searchbtn { border-radius: 99px; border-color: transparent; background: var(--bg); }
+[data-style="bento"] .themebtn { border-radius: 99px; border-color: transparent; background: var(--bg); }
+[data-style="bento"] main { padding-top: 22px; }
+[data-style="bento"] h1, [data-style="bento"] h2, [data-style="bento"] h3 { font-weight: 700; letter-spacing: -0.035em; }
+[data-style="bento"] h3 { font-size: 1.3rem; }
+[data-style="bento"] .view-head h1 { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 700; letter-spacing: -0.05em; line-height: .95; max-width: 16ch; }
+[data-style="bento"] .view-head h1 em { color: var(--accent); }
+[data-style="bento"] .panel, [data-style="bento"] .kpi, [data-style="bento"] .strip, [data-style="bento"] .icard, [data-style="bento"] .dcard, [data-style="bento"] .vehicle, [data-style="bento"] .foreign, [data-style="bento"] .toolc { border: 0; border-radius: var(--r); background: var(--bg-2); }
+[data-style="bento"] .panel { padding: 24px; }
+[data-style="bento"] .dcard, [data-style="bento"] .dcard.intl, [data-style="bento"] .vehicle { background: var(--bg-2); }
+[data-style="bento"] .fcard, [data-style="bento"] .mcard { border: 0; border-radius: 16px; background: var(--bg-3); }
+[data-style="bento"] .input { border-radius: 14px; border-color: transparent; background: var(--bg-3); }
+[data-style="bento"] .btn, [data-style="bento"] .chip { border-color: transparent; background: var(--bg-3); }
+[data-style="bento"] .btn-primary, [data-style="bento"] .chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+[data-style="bento"] .btn-primary:hover { background: var(--accent); color: var(--accent-ink); }
+[data-style="bento"] .seg { border-color: transparent; background: var(--bg-3); }
+[data-style="bento"] .pager button { border-radius: 99px; border-color: transparent; background: var(--bg-2); }
+[data-style="bento"] .ticker { border: 0; border-radius: var(--r); background: var(--bg-2); }
+[data-style="bento"] .kpi { padding: 24px; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; }
+[data-style="bento"] .kpi::after { display: none; }
+[data-style="bento"] .kpi .k { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: .86rem; font-weight: 600; color: inherit; opacity: .75; }
+[data-style="bento"] .kpi .v { font-weight: 700; font-size: clamp(2.6rem, 4.6vw, 3.8rem); letter-spacing: -0.05em; }
+[data-style="bento"] .kpi .s { color: inherit; opacity: .75; }
+[data-style="bento"] .kpi .deploy { color: inherit; border-top-color: color-mix(in srgb, currentColor 25%, transparent); }
+[data-style="bento"] .kpi .deploy i { background: currentColor; box-shadow: none; }
+[data-style="bento"] #ovKpis > .kpi:nth-child(1) { background: var(--accent); color: #FFFFFF; }
+[data-style="bento"] #ovKpis > .kpi:nth-child(2) { background: var(--coral); color: #0E0E10; }
+[data-style="bento"] #ovKpis > .kpi:nth-child(4) { background: #0E0E10; color: #FFFFFF; }
+[data-style="bento"][data-theme="dark"] #ovKpis > .kpi:nth-child(4) { background: #F4F4F2; color: #0E0E10; }
+[data-style="bento"] .kpi:hover { transform: translateY(-3px) rotate(-.3deg); }
+[data-style="bento"] .strip { overflow: hidden; }
+[data-style="bento"] .strip > div { border-right-color: var(--line); }
+[data-style="bento"] .strip b, [data-style="bento"] .week .big, [data-style="bento"] .dcard .big { font-weight: 700; }
+[data-style="bento"] .week .big { font-size: clamp(2.8rem, 5vw, 4rem); color: var(--accent); }
+[data-style="bento"] .lb .bar { height: 10px; border-radius: 99px; background: var(--bg-3); }
+[data-style="bento"] .lb .bar i { border-radius: 99px; }
+[data-style="bento"] .hbar .t, [data-style="bento"] .crow .bar { border-radius: 99px; }
+[data-style="bento"] .hbar .t i, [data-style="bento"] .crow .bar i { background: var(--fg); border-radius: 99px; }
+[data-style="bento"] .stagebar { border-radius: 16px; gap: 4px; }
+[data-style="bento"] .tr.row:hover { border-radius: 14px; }
+[data-style="bento"] .deploy-tag { font-family: var(--f-body); font-weight: 700; }
+[data-style="bento"] .mcp-top { border: 0; border-radius: var(--r); background: var(--fg); color: var(--bg); }
+[data-style="bento"] .mcp-top p { color: color-mix(in srgb, var(--bg) 72%, transparent); }
+[data-style="bento"] .mcp-top .ic { background: var(--coral); color: #0E0E10; border-radius: 16px; }
+[data-style="bento"] .mcp-top .ic::after { border-color: var(--coral); border-radius: 20px; }
+[data-style="bento"] .mcp-top code { color: var(--bg); border-color: color-mix(in srgb, var(--bg) 40%, transparent); border-radius: 99px; }
+[data-style="bento"] .mcp-top .btn { color: var(--bg); background: color-mix(in srgb, var(--bg) 14%, transparent); }
+[data-style="bento"] .mcp-top .btn-primary { background: var(--bg); color: var(--fg); }
+[data-style="bento"] .drawer { border-left: 0; border-radius: 28px 0 0 28px; }
+[data-style="bento"] .pal-box { border: 0; border-radius: 24px; }
+[data-style="bento"] footer { border-top: 0; }
 </style>
 
 <header class="top">
   <div class="wrap">
     <div class="top-row">
       <a class="brand" href="#ov" aria-label="Insights French Tech, vue d'ensemble">
-        <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="9" stroke="currentColor" stroke-width="1.5"/><path d="M8 22V14M13 22V10M18 22v-6M23 22V8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" opacity=".55"/><circle cx="23" cy="8" r="2.8" fill="var(--accent)"/></svg>
-        Insights French Tech <small>INTELLIGENCE</small>
+        <span class="lg lg-edito"><b>Insights<i>.</i></b><small>FRENCH TECH</small></span>
+        <span class="lg lg-bento"><span class="dot">ı</span>nsights</span>
       </a>
       <span class="live" id="liveInfo">Live</span>
       <button class="searchbtn" id="openPal" type="button" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Startup, fonds, acquéreur…</span><kbd>⌘K</kbd></button>
+      <div class="stylesw" id="styleSw" role="group" aria-label="Style du site"><button type="button" data-style-set="edito" aria-pressed="true">Édito</button><button type="button" data-style-set="bento" aria-pressed="false">Bento</button></div>
       <button class="themebtn" id="themeBtn" type="button" aria-label="Changer de thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Vues">
@@ -543,7 +725,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
   <!-- ============ LEVÉES ============ -->
   <section class="view" id="v-levees" data-view="levees" hidden>
-    <div class="view-head"><h1 class="reveal">Levées de fonds</h1><p class="lede reveal">Chaque tour suivi depuis janvier 2024. Les investisseurs sont cliquables, et ceux qui gèrent un fonds en cours de déploiement apparaissent en ambre.</p><div class="head-links reveal"><a class="btn sm" href="/levees">Levées mois par mois →</a><a class="btn sm" href="/startups">Annuaire des startups →</a></div></div>
+    <div class="view-head"><h1 class="reveal">Levées de fonds</h1><p class="lede reveal">Chaque tour suivi depuis janvier 2024. Les investisseurs sont cliquables, et ceux qui gèrent un fonds en cours de déploiement apparaissent en couleur.</p><div class="head-links reveal"><a class="btn sm" href="/levees">Levées mois par mois →</a><a class="btn sm" href="/startups">Annuaire des startups →</a></div></div>
     <div class="strip reveal" id="lStrip"></div>
     <div class="panel reveal">
       <div class="filters">
