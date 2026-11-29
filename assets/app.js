@@ -1114,6 +1114,25 @@ function buildWeek() {
   });
 })();
 
+/* ================= STYLE DU SITE (Édito / Bento) ================= */
+(function siteStyle() {
+  const sw = $("#styleSw");
+  if (!sw) return;
+  const btns = [...sw.querySelectorAll("[data-style-set]")];
+  const apply = (st) => {
+    document.documentElement.dataset.style = st;
+    btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.styleSet === st)));
+    // Les graphiques lisent les couleurs au rendu : on les redessine dans le nouveau style.
+    window.dispatchEvent(new Event("resize"));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => window.dispatchEvent(new Event("resize")));
+  };
+  apply(document.documentElement.dataset.style === "bento" ? "bento" : "edito");
+  btns.forEach((b) => b.addEventListener("click", () => {
+    apply(b.dataset.styleSet);
+    try { localStorage.setItem("ift-style", b.dataset.styleSet); } catch (e) { /* stockage indisponible */ }
+  }));
+})();
+
 /* ================= DÉLÉGATION DES CLICS ================= */
 document.addEventListener("click", (ev) => {
   const st = ev.target.closest("[data-star]");
