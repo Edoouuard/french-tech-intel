@@ -8,7 +8,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Inter+Tight:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <script>(function(){var s=null;try{s=localStorage.getItem("ift-style");}catch(e){}document.documentElement.dataset.style=(s==="bento"||s==="edito")?s:"edito";})();</script>
 <style>
 /* Layout : application à onglets — barre de commande, vues en grille 12 colonnes, fiches en panneau latéral. */
@@ -459,9 +459,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   --signal: #1F4FA3; --warn: #B4452C; --ok: #2E7D4F;
   --shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.28);
   --s0: #1F4FA3; --s1: #3F7F8C; --s2: #6B8E3A; --s3: #A8821A; --s4: #C8231A; --s5: #8C3B6B; --s6: #5A5A5A;
-  --f-display: "Newsreader", Georgia, "Times New Roman", serif;
-  --f-body: "Inter Tight", "Helvetica Neue", system-ui, sans-serif;
-  --f-mono: "Inter Tight", "Helvetica Neue", system-ui, sans-serif;
+  --f-display: "Alegreya", Georgia, "Times New Roman", serif;
+  --f-body: "Alegreya Sans", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "Alegreya Sans", "Helvetica Neue", system-ui, sans-serif;
   --r: 0px; --maxw: 1280px;
   color-scheme: light;
 }
@@ -513,9 +513,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 /* logos et sélecteur de style */
 .brand .lg { display: none; align-items: baseline; gap: 10px; }
 [data-style="edito"] .brand .lg-edito, [data-style="bento"] .brand .lg-bento { display: inline-flex; }
-.lg-edito b { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1; }
+.lg-edito b { font-family: "Alegreya", Georgia, serif; font-weight: 500; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1; }
 .lg-edito b i { font-style: normal; color: var(--accent); }
-.lg-edito small { font-family: "Inter Tight", sans-serif; font-weight: 700; font-size: .6rem; letter-spacing: .28em; color: var(--fg); }
+.lg-edito small { font-family: "Alegreya Sans", sans-serif; font-weight: 700; font-size: .6rem; letter-spacing: .28em; color: var(--fg); }
 .lg-bento { gap: 0 !important; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.04em; }
 .lg-bento .dot { position: relative; }
 .lg-bento .dot::after { content: ""; position: absolute; left: 50%; top: .16em; width: .3em; height: .3em; margin-left: -.15em; border-radius: 50%; background: var(--coral, #FF5A36); }
@@ -527,7 +527,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 @media (max-width: 720px) { .stylesw button { padding: 0 9px; } }
 
 /* ===== Édito : journal ===== */
-[data-style="edito"] body { font-size: 15.5px; }
+[data-style="edito"] body { font-size: 16.5px; }
 [data-style="edito"] .top { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 3px double var(--fg); }
 [data-style="edito"] .top-row { height: 68px; }
 [data-style="edito"] .tabs { border-top: 1px solid var(--line); }

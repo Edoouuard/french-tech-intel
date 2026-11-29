@@ -4,9 +4,9 @@
 .ift-brand { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .ift-brand .lg { display: none; align-items: baseline; gap: 8px; }
 [data-style="edito"] .ift-brand .lg-edito, [data-style="bento"] .ift-brand .lg-bento { display: inline-flex; }
-.lg-edito b { font-family: "Newsreader", Georgia, serif; font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1; }
+.lg-edito b { font-family: "Alegreya", Georgia, serif; font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1; }
 .lg-edito b i { font-style: normal; color: var(--terra); }
-.lg-edito small { font-family: "Inter Tight", sans-serif; font-weight: 700; font-size: .55rem; letter-spacing: .26em; }
+.lg-edito small { font-family: "Alegreya Sans", sans-serif; font-weight: 700; font-size: .55rem; letter-spacing: .26em; }
 .lg-bento { gap: 0 !important; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.04em; }
 .lg-bento .dot { position: relative; }
 .lg-bento .dot::after { content: ""; position: absolute; left: 50%; top: .16em; width: .3em; height: .3em; margin-left: -.15em; border-radius: 50%; background: #FF5A36; }
@@ -47,7 +47,7 @@ main.home .ssr { padding-top: 140px; }
   --ink: #111111; --ink-2: #3D3D3D; --ink-3: #666666; --line: #E2E2E2; --line-2: #B5B5B5;
   --terra: #C8231A; --terra-2: #A01B14; --brass: #A8821A;
   --c-sub: #1F4FA3; --c-pret: #3F7F8C; --c-gar: #5A6B8E; --c-fisc: #A8821A; --c-vd: #C8231A; --ok: #2E7D4F; --warn: #A8821A; --hot: #C8231A;
-  --serif: "Newsreader", Georgia, serif; --font: "Inter Tight", "Helvetica Neue", system-ui, sans-serif; --mono: "Inter Tight", "Helvetica Neue", system-ui, sans-serif;
+  --serif: "Alegreya", Georgia, serif; --font: "Alegreya Sans", "Helvetica Neue", system-ui, sans-serif; --mono: "Alegreya Sans", "Helvetica Neue", system-ui, sans-serif;
   --r: 0px; --grain: none; color-scheme: light;
 }
 :root[data-style="bento"] {
