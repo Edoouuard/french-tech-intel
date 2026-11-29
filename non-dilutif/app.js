@@ -78,13 +78,22 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } },
   };
-  const savedTheme = store.get("dz-theme");
+  // Thème partagé avec le reste d'Insights French Tech (ancienne clé « dz-theme » encore lue).
+  const savedTheme = store.get("ift-theme") || store.get("dz-theme");
   if (savedTheme) document.documentElement.setAttribute("data-theme", savedTheme);
+  // Style du site (Édito / Bento), partagé avec les autres pages.
+  const styleBtns = $$("[data-style-set]");
+  const applyStyle = (st) => {
+    document.documentElement.dataset.style = st;
+    styleBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.styleSet === st)));
+  };
+  applyStyle(document.documentElement.dataset.style === "bento" ? "bento" : "edito");
+  styleBtns.forEach((b) => b.addEventListener("click", () => { applyStyle(b.dataset.styleSet); store.set("ift-style", b.dataset.styleSet); }));
   $("#theme").addEventListener("click", () => {
     const cur = document.documentElement.getAttribute("data-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
     const next = cur === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-theme", next);
-    store.set("dz-theme", next);
+    store.set("ift-theme", next);
   });
   $("#releve").textContent = D.meta.releve;
 
