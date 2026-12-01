@@ -103,6 +103,10 @@ try {
 } catch (e) { err("non-dilutif/data.js illisible : " + e.message); }
 
 console.log(`LD_BASE ${L.length} levées · MD_BASE ${M.length} opérations · PE_BASE ${P.length} participations`);
+// Sources : chaque ligne doit à terme porter au moins un lien (champ src = [{ n, u }]).
+[["LD_BASE", L], ["MD_BASE", M]].forEach(([k, rows]) => rows.forEach((r, i) => (r.src || []).forEach((x) => { if (!x || !/^https?:\/\//.test(x.u || "")) err(`${k}[${i}] ${r.s} : source sans URL valide`); })));
+const srcPct = (rows) => Math.round((100 * rows.filter((r) => (r.src || []).length).length) / Math.max(1, rows.length));
+console.log(`Sources : levées ${srcPct(L)} % sourcées (${L.filter((r) => !(r.src || []).length).length} sans source) · M&A ${srcPct(M)} %`);
 console.log(`Levées par mois (12 derniers, médiane ${med}) : ` + past.join(" ") + ` · mois en cours : ${curN}`);
 console.log(`Levées datées au jour, par semaine :\n  ` + coverage.join("\n  "));
 if (warns.length) console.log(`\n${warns.length} avertissement(s) :\n  ` + warns.slice(0, 80).join("\n  ") + (warns.length > 80 ? `\n  … ${warns.length - 80} de plus` : ""));

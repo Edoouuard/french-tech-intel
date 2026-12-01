@@ -631,6 +631,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 [data-style="bento"] .drawer { border-left: 0; border-radius: 28px 0 0 28px; }
 [data-style="bento"] .pal-box { border: 0; border-radius: 24px; }
 [data-style="bento"] footer { border-top: 0; }
+.src-row { display: block; margin-top: 6px; font-size: .8rem; color: var(--muted); }
+.src-link { color: var(--signal); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--signal) 35%, transparent); margin-right: 8px; }
+.src-link:hover { border-bottom-color: var(--signal); }
 </style>
 
 <header class="top">
@@ -648,6 +651,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
     <nav class="tabs" id="tabs" role="tablist" aria-label="Vues">
       <button class="tab" role="tab" data-view="ov">Vue d'ensemble</button>
       <button class="tab" role="tab" data-view="levees">Levées <span class="ct" id="ct-levees"></span></button>
+      <button class="tab" role="tab" data-view="eu">Levées Europe <span class="ct" id="ct-eu">UK</span></button>
       <button class="tab" role="tab" data-view="exits">Exits &amp; M&amp;A <span class="ct" id="ct-exits"></span></button>
       <button class="tab" role="tab" data-view="fonds">Fonds VC <span class="ct" id="ct-fonds"></span></button>
       <button class="tab" role="tab" data-view="europe">Fonds européens <span class="ct" id="ct-europe"></span></button>
@@ -744,6 +748,23 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </section>
 
   <!-- ============ EXITS ============ -->
+  <section class="view" id="v-eu" data-view="eu" hidden>
+    <div class="view-head"><h1 class="reveal">Levées en <em>Europe</em></h1><p class="lede reveal">Royaume-Uni depuis janvier 2024 pour commencer, avec les autres pays à suivre. Chaque levée renvoie à sa page source sur le Tech.eu Funding Explorer.</p></div>
+    <div class="strip reveal" id="euStrip"></div>
+    <div class="panel reveal">
+      <div class="filters">
+        <div class="field grow"><label for="euQ">Recherche</label><input class="input" id="euQ" placeholder="Startup, investisseur, ville, secteur…"></div>
+        <div class="field"><label for="euC">Pays</label><select class="input" id="euC"></select></div>
+        <div class="field"><label for="euSt">Stade</label><select class="input" id="euSt"></select></div>
+        <div class="field"><label for="euY">Période</label><select class="input" id="euY"><option value="">Depuis 2024</option><option value="12m">12 derniers mois</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
+        <div class="field"><label for="euMin">Montant</label><select class="input" id="euMin"><option value="">Tous</option><option value="0-1">&lt; 1 M€</option><option value="1-5">1–5 M€</option><option value="5-20">5–20 M€</option><option value="20-100">20–100 M€</option><option value="100-1e9">&gt; 100 M€</option></select></div>
+        <div class="field"><label for="euSort">Tri</label><select class="input" id="euSort"><option value="d">Plus récentes</option><option value="amt">Montant ↓</option></select></div>
+      </div>
+      <div class="table" id="euTable"><div class="empty">Chargement des levées…</div></div>
+      <div class="pager" id="euPager"></div>
+      <p class="mono muted" style="margin-top:16px">Données : <a class="src-link" href="https://funding.tech.eu" target="_blank" rel="noopener">Tech.eu Funding Explorer</a>, licence <a class="src-link" href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener">CC BY 4.0</a>. Montants convertis en euros au taux BCE du jour de l'annonce. <span id="euFetched"></span></p>
+    </div>
+  </section>
   <section class="view" id="v-exits" data-view="exits" hidden>
     <div class="view-head"><h1 class="reveal">Exits &amp; M&amp;A</h1><p class="lede reveal">Acquisitions, IPO, OPA et LBO de la French Tech, avec acquéreur, montant, contexte et fiche société quand elle existe.</p></div>
     <div class="strip reveal" id="eStrip"></div>
@@ -891,7 +912,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
           <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--muted)" text-anchor="middle">
             <rect x="10" y="62" width="150" height="66" rx="14" fill="var(--bg)" stroke="var(--line-strong)"/><text x="85" y="91" fill="var(--fg)" font-size="14" font-family="Hanken Grotesk, sans-serif">Vous</text><text x="85" y="110">une question</text>
             <rect x="250" y="62" width="170" height="66" rx="14" fill="var(--bg)" stroke="var(--line-strong)"/><text x="335" y="91" fill="var(--fg)" font-size="14" font-family="Hanken Grotesk, sans-serif">Claude · ChatGPT</text><text x="335" y="110">choisit l'outil</text>
-            <rect x="510" y="56" width="170" height="78" rx="14" fill="var(--bg-3)" stroke="var(--accent)"/><text x="595" y="88" fill="var(--fg)" font-size="14" font-family="Hanken Grotesk, sans-serif">Serveur MCP</text><text x="595" y="107">insights-french-tech</text><text x="595" y="122">28 outils · 4 parcours</text>
+            <rect x="510" y="56" width="170" height="78" rx="14" fill="var(--bg-3)" stroke="var(--accent)"/><text x="595" y="88" fill="var(--fg)" font-size="14" font-family="Hanken Grotesk, sans-serif">Serveur MCP</text><text x="595" y="107">insights-french-tech</text><text x="595" y="122">30 outils · 4 parcours</text>
             <rect x="760" y="62" width="130" height="66" rx="14" fill="var(--bg)" stroke="var(--line-strong)"/><text x="825" y="91" fill="var(--accent)" font-size="14" font-family="Hanken Grotesk, sans-serif">Base Insights</text><text x="825" y="110">màj chaque lundi</text>
             <path d="M162 84 L248 84" stroke="var(--muted)" marker-end="url(#ah)"/><path d="M422 84 L508 84" stroke="var(--muted)" marker-end="url(#ah)"/><path d="M682 84 L758 84" stroke="var(--muted)" marker-end="url(#ah)"/>
             <path d="M758 108 L682 108" stroke="var(--muted)" stroke-dasharray="3 4" marker-end="url(#ah)"/><path d="M508 108 L422 108" stroke="var(--muted)" stroke-dasharray="3 4" marker-end="url(#ah)"/><path d="M248 108 L162 108" stroke="var(--muted)" stroke-dasharray="3 4" marker-end="url(#ah)"/>

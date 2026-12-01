@@ -3,9 +3,6 @@ name: Synchro des sources (Tech.eu, Les Pépites Tech)
 # Récupère les levées UK et France (CC BY 4.0) et ouvre/met à jour la branche data/techeu.
 on:
   workflow_dispatch:
-  push:
-    branches: [sources-et-uk]
-    paths: [tools/techeu-sync.js, tools/pepites-sync.js, .github/workflows/techeu-sync.yml]
   schedule:
     - cron: "17 5 * * 1" # chaque lundi, avant la mise à jour hebdomadaire
 

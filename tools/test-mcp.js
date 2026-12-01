@@ -20,6 +20,10 @@ async function run(url) {
   console.log("dernières levées :", d.deals.map((x) => `${x.company} ${x.amount_eur_m ?? "n.c."}M ${x.date}`).join(" | "));
   const f = await tool("find_investors", { sector: "IA", stage: "Seed", amount_eur_m: 2, limit: 3 });
   console.log("find_investors :", f.shortlist.map((x) => `${x.score} ${x.investor.name}`).join(", "));
+  const src = await tool("search_deals", { query: "Patrowl", limit: 1 });
+  console.log("source d'une levée :", JSON.stringify((src.deals[0] || {}).sources || null));
+  const eu = await tool("search_europe_deals", { country: "UK", since: "2026-01", sort: "amount", limit: 3 });
+  console.log("Europe (UK) :", eu.total, "levées depuis 2026-01 ·", eu.deals.map((x) => `${x.company} ${x.amount_eur_m}M ${x.source_url ? "✓source" : "sans source"}`).join(" | "));
   const s = await tool("data_status");
   console.log("données :", s.latest, s.counts.deals, "levées");
 }
