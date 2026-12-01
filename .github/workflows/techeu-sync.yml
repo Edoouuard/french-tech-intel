@@ -1,6 +1,6 @@
 name: Synchro des sources (Tech.eu, Les Pépites Tech)
 
-# Récupère les levées UK et France (CC BY 4.0) et ouvre/met à jour la branche data/techeu.
+# Récupère les levées UK, Allemagne, Italie, Espagne et France (CC BY 4.0) et ouvre/met à jour la branche data/techeu.
 on:
   workflow_dispatch:
   schedule:
@@ -17,9 +17,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Télécharger UK et France depuis 2024
+      - name: Télécharger UK, Allemagne, Italie, Espagne et France depuis 2024
         run: |
-          node tools/techeu-sync.js --country UK --from 2024-01-01
+          for c in UK Germany Italy Spain; do node tools/techeu-sync.js --country "$c" --from 2024-01-01 || echo "échec $c"; done
           node tools/techeu-sync.js --country France --from 2024-01-01 --exits
           node tools/pepites-sync.js --from 2024-01-01
       - name: Publier sur la branche data-techeu
