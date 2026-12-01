@@ -1,11 +1,11 @@
-name: Synchro Tech.eu Funding Explorer
+name: Synchro des sources (Tech.eu, Les Pépites Tech)
 
 # Récupère les levées UK et France (CC BY 4.0) et ouvre/met à jour la branche data/techeu.
 on:
   workflow_dispatch:
   push:
     branches: [sources-et-uk]
-    paths: [tools/techeu-sync.js, .github/workflows/techeu-sync.yml]
+    paths: [tools/techeu-sync.js, tools/pepites-sync.js, .github/workflows/techeu-sync.yml]
   schedule:
     - cron: "17 5 * * 1" # chaque lundi, avant la mise à jour hebdomadaire
 
@@ -24,6 +24,7 @@ jobs:
         run: |
           node tools/techeu-sync.js --country UK --from 2024-01-01
           node tools/techeu-sync.js --country France --from 2024-01-01 --exits
+          node tools/pepites-sync.js --from 2024-01-01
       - name: Publier sur la branche data-techeu
         run: |
           git config user.name "techeu-sync"
