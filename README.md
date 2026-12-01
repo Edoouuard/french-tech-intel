@@ -69,3 +69,12 @@ node tools/test-mcp.js https://www.insights-french-tech.com/mcp   # test de la p
 - Le workflow GitHub « Synchro des sources » (chaque lundi 05:17 UTC, ou à la demande) publie sur la branche `data-techeu` les levées Royaume-Uni, Allemagne, Italie et Espagne (et une liste de contrôle France) du [Tech.eu Funding Explorer](https://funding.tech.eu) (licence CC BY 4.0) et le texte des récapitulatifs hebdomadaires de Les Pépites Tech.
 - `node tools/techeu-europe.js <dossier>` (par défaut UK Germany Italy Spain) reconstruit `data/europe-rounds.json` (onglet Levées, périmètre Europe : carte, chiffres par pays, aperçu des startups ; outil MCP `search_europe_deals`) ; `node tools/pepites-sources.js <dossier>` ajoute aux lignes France le lien du récapitulatif Les Pépites Tech qui les cite. Les sources des lignes France sont toujours des articles ou communiqués, jamais Tech.eu.
 - Licence CC BY 4.0 : l'attribution tient dans la mention discrète en bas de la vue Levées · Europe. Ne pas la retirer tant que ces données sont publiées.
+
+## Avis des visiteurs
+
+- L'onglet « Votre avis » (côté droit de l'écran, en bas sur mobile) et la présentation de première visite ouvrent une fenêtre d'avis : note sur 5, sujet, message, contact facultatif.
+- Les avis sont envoyés à `api/avis.js`, qui les enregistre en JSON dans un magasin **Vercel Blob privé** (`avis/<date>-<id>.json`). Aucune adresse IP n'est conservée ; un champ piège écarte les robots.
+- Back-office : **/admin/avis** (non indexé). Mot de passe = variable `AVIS_ADMIN_TOKEN`. Filtres, recherche, suppression, export CSV.
+- Mise en service, une fois : Vercel > Storage > Create > Blob, accès **Private**, puis « Connect to project » french-tech-intel (crée `BLOB_READ_WRITE_TOKEN`) ; ajouter `AVIS_ADMIN_TOKEN` dans Settings > Environment Variables ; redéployer.
+- La présentation de première visite se remontre à tout le monde en changeant `INTRO_KEY` dans `assets/app.js`. Pour la revoir soi-même : `/?intro=1`.
+

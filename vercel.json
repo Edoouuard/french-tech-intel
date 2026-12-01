@@ -51,6 +51,10 @@
     {
       "source": "/non-dilutif/:path*",
       "destination": "/api/pages?p=/non-dilutif/:path*"
+    },
+    {
+      "source": "/admin/avis",
+      "destination": "/admin/avis.html"
     }
   ],
   "functions": {
@@ -61,6 +65,24 @@
     "api/pages.js": {
       "includeFiles": "{index.html,assets/logos.js,non-dilutif/data.js}",
       "maxDuration": 30
+    },
+    "api/avis.js": {
+      "maxDuration": 15
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/admin/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ]
 }

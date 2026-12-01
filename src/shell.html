@@ -684,6 +684,82 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 [data-style="edito"] .scope { border-radius: 0; border-color: var(--fg); padding: 0; gap: 0; }
 [data-style="edito"] .scope button { border-radius: 0; }
 [data-style="edito"] .xr-card, [data-style="edito"] .xr-card .secs span { border-radius: 0; }
+
+/* ---- Avis, présentation de première visite ---- */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.avis-tab { position: fixed; right: 0; top: 50%; z-index: 60; transform: translateY(-50%); border: 0; background: var(--fg); color: var(--bg); padding: 14px 8px; border-radius: 10px 0 0 10px; cursor: pointer; font: 600 .78rem/1 var(--f-body); letter-spacing: .04em; box-shadow: var(--shadow); transition: padding .2s; }
+.avis-tab span { writing-mode: vertical-rl; transform: rotate(180deg); display: block; }
+.avis-tab:hover { padding-right: 12px; }
+@media (max-width: 700px) { .avis-tab { top: auto; bottom: 16px; right: 16px; transform: none; border-radius: 99px; padding: 11px 16px; } .avis-tab span { writing-mode: horizontal-tb; transform: none; } }
+.ovl { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, #000 45%, transparent); backdrop-filter: blur(6px); animation: ovlIn .3s ease both; }
+.ovl[hidden] { display: none; }
+@keyframes ovlIn { from { opacity: 0; } }
+.ovl-card { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--bg-2); color: var(--fg); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; box-shadow: var(--shadow); animation: cardIn .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+.ovl-x { position: absolute; top: 14px; right: 14px; }
+.ovl-card h2 { font-size: clamp(1.5rem, 4vw, 2rem); margin: 8px 0 8px; }
+.ovl-card h2 em { font-style: normal; color: var(--accent); }
+.avis-stars { display: flex; gap: 4px; margin: 14px 0 12px; }
+.avis-stars button { border: 0; background: none; font-size: 1.9rem; line-height: 1; color: var(--line-strong); cursor: pointer; padding: 2px; transition: transform .15s, color .15s; }
+.avis-stars button.on { color: var(--accent); }
+.avis-stars button:hover { transform: scale(1.15); }
+.avis-sujets { margin-bottom: 12px; }
+.avis-lbl { display: block; font-family: var(--f-mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 10px 0 5px; }
+#avisForm textarea, #avisForm input.input { width: 100%; resize: vertical; }
+.avis-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; }
+.avis-err { font-size: .84rem; }
+.avis-ok { text-align: center; padding: 10px 0; }
+.avis-check { width: 56px; height: 56px; margin: 0 auto 6px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink, #fff); font-size: 1.6rem; animation: pop .5s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes pop { from { transform: scale(0); } }
+.intro-card { width: min(640px, 100%); padding: 34px 34px 22px; overflow: hidden; }
+.intro-skip { position: absolute; top: 18px; right: 22px; }
+.intro-slides { position: relative; min-height: 340px; }
+.intro-s { position: absolute; inset: 0; opacity: 0; transform: translateX(30px); transition: opacity .45s, transform .55s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+.intro-s.on { opacity: 1; transform: none; pointer-events: auto; }
+.intro-s.past { transform: translateX(-30px); }
+.intro-s p { color: var(--muted); font-size: 1.02rem; max-width: 46ch; }
+.intro-s p b { color: var(--fg); }
+.intro-brand { font-size: clamp(2.2rem, 7vw, 3.4rem) !important; line-height: .95; }
+.intro-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.intro-kpis div { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: var(--bg); }
+.intro-kpis b { display: block; font-family: var(--f-display); font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+.intro-kpis span { font-size: .78rem; color: var(--muted); }
+.intro-new { color: var(--accent); }
+.intro-new::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 7px; vertical-align: 1px; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+.intro-map { display: block; width: auto; height: 170px; max-width: 100%; margin: 10px auto 0; }
+.intro-map path { fill: var(--bg-3); stroke: var(--bg-2); stroke-width: .8; transition: fill .6s; }
+.intro-map path.lit { fill: var(--accent); }
+.intro-map path.fr { fill: color-mix(in srgb, var(--fg) 22%, var(--bg-3)); }
+.intro-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.intro-dots { display: flex; gap: 6px; }
+.intro-dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line-strong); transition: width .3s, background .3s; }
+.intro-dots i.on { width: 22px; background: var(--fg); }
+@media (max-width: 520px) { .intro-card, .ovl-card { padding: 24px 20px 18px; } .intro-slides { min-height: 430px; } .intro-map { height: 140px; } .intro-kpis b { font-size: 1.4rem; } }
+@media (prefers-reduced-motion: reduce) { .ovl, .ovl-card, .intro-s, .avis-check { animation: none !important; transition: none !important; } }
+[data-style="edito"] .ovl-card, [data-style="edito"] .intro-kpis div { border-radius: 0; border-color: var(--fg); }
+[data-style="edito"] .avis-tab { border-radius: 0; }
+[data-style="bento"] .ovl-card { border: 0; }
+[data-style="bento"] .intro-brand, [data-style="bento"] .ovl-card h2 { font-weight: 800; letter-spacing: 0; }
+/* ---- Europe : chiffres par pays et par année ---- */
+.xr-years { margin: 0 0 16px; }
+.xr-years .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.xr-years h3 { font-size: 1.3rem; }
+.xr-ytab { width: 100%; border-collapse: collapse; font-size: .86rem; }
+.xr-ytab th, .xr-ytab td { text-align: left; padding: 12px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+.xr-ytab thead th { border-top: 0; font-family: var(--f-mono); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+.xr-ytab tbody th { font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.xr-ytab tbody th:hover { color: var(--accent); }
+.xr-ytab .amt { font-family: var(--f-display); font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; display: block; line-height: 1.1; }
+.xr-ytab .sub { color: var(--muted); font-size: .76rem; display: block; margin-top: 2px; }
+.xr-ytab .yoy { font-family: var(--f-mono); font-size: .7rem; margin-left: 6px; }
+.xr-ytab .yoy.up { color: var(--ok); } .xr-ytab .yoy.down { color: var(--signal); }
+.xr-ytab .secs { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; }
+.xr-ytab .secs span { font-size: .64rem; padding: 1px 6px; border-radius: 99px; background: var(--bg-3); color: var(--muted); white-space: nowrap; }
+.xr-ytab .bar { height: 4px; border-radius: 99px; background: var(--accent); margin-top: 6px; opacity: .8; }
+.xr-ywrap { overflow-x: auto; }
+@media (max-width: 760px) { .xr-ytab { min-width: 720px; } }
+[data-style="bento"] .xr-ytab .amt, [data-style="bento"] .xr-ytab tbody th { font-weight: 800; letter-spacing: 0; }
 </style>
 
 <header class="top">
@@ -804,6 +880,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <div class="xr-map panel"><div class="xr-map-h"><span class="eyebrow">Equity levé par pays</span><span class="mono muted" id="xrMapNote"></span></div><svg id="xrMap" role="img" aria-label="Carte des levées par pays"></svg><div class="xr-legend" id="xrLegend"></div></div>
       <div class="xr-cards" id="xrCards"></div>
     </div>
+    <div class="panel reveal xr-years"><div class="hd"><h3>Par pays et par année</h3><span class="mono muted" id="xrYearsNote"></span></div><div class="xr-ywrap" id="xrYears"></div></div>
     <div class="strip reveal" id="xrStrip"></div>
     <div class="panel reveal">
       <div class="filters">
@@ -1013,9 +1090,57 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 </main>
 
 <footer>
-  <div class="wrap"><span>Fait par Edouard pour usage personnel</span> · <a href="/levees">Levées par mois</a> · <a href="/startups">Annuaire des startups</a> · <a href="/fonds">Fonds et investisseurs</a> · <a href="/non-dilutif">Financements non dilutifs</a></div>
+  <div class="wrap"><span>Fait par <a href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">Edouard Guillermain</a> · Une question, une idée ? <a href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">Écrivez-moi sur LinkedIn</a> ou <button class="linkbtn" type="button" data-avis>donnez votre avis</button></span> · <a href="/levees">Levées par mois</a> · <a href="/startups">Annuaire des startups</a> · <a href="/fonds">Fonds et investisseurs</a> · <a href="/non-dilutif">Financements non dilutifs</a></div>
 </footer>
 
+
+<!-- ============ AVIS : onglet, fenêtre et présentation de première visite ============ -->
+<button class="avis-tab" type="button" data-avis aria-label="Donner votre avis sur le site"><span>Votre avis</span></button>
+<div class="ovl" id="avisDlg" role="dialog" aria-modal="true" aria-labelledby="avisT" hidden>
+  <div class="ovl-card avis-card">
+    <button class="iconbtn ovl-x" type="button" data-close aria-label="Fermer">×</button>
+    <form id="avisForm" novalidate>
+      <span class="eyebrow">Votre avis</span>
+      <h2 id="avisT">Qu'est-ce qui rendrait Insights plus utile ?</h2>
+      <p class="muted">Une donnée qui manque, une erreur, une idée de fonctionnalité : tout est lu, par moi.</p>
+      <div class="avis-stars" role="radiogroup" aria-label="Note sur 5"><button type="button" role="radio" aria-checked="false" data-note="1" aria-label="1 sur 5">★</button><button type="button" role="radio" aria-checked="false" data-note="2" aria-label="2 sur 5">★</button><button type="button" role="radio" aria-checked="false" data-note="3" aria-label="3 sur 5">★</button><button type="button" role="radio" aria-checked="false" data-note="4" aria-label="4 sur 5">★</button><button type="button" role="radio" aria-checked="false" data-note="5" aria-label="5 sur 5">★</button></div>
+      <div class="chips avis-sujets" role="group" aria-label="Sujet"><button class="chip" type="button" aria-pressed="false" data-sujet="Données">Données</button><button class="chip" type="button" aria-pressed="false" data-sujet="Levées Europe">Levées Europe</button><button class="chip" type="button" aria-pressed="false" data-sujet="Nouvelle idée">Nouvelle idée</button><button class="chip" type="button" aria-pressed="false" data-sujet="Bug">Bug</button><button class="chip" type="button" aria-pressed="false" data-sujet="MCP / IA">MCP / IA</button><button class="chip" type="button" aria-pressed="false" data-sujet="Autre">Autre</button></div>
+      <label class="avis-lbl" for="avisMsg">Votre message</label>
+      <textarea class="input" id="avisMsg" rows="4" maxlength="3000" placeholder="Ce qui vous plaît, ce qui manque, ce qui est faux…"></textarea>
+      <label class="avis-lbl" for="avisContact">Pour une réponse (facultatif)</label>
+      <input class="input" id="avisContact" maxlength="200" placeholder="E-mail ou profil LinkedIn">
+      <input type="text" name="website" id="avisHp" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp">
+      <div class="avis-foot"><span class="muted avis-err" id="avisErr" role="status"></span><button class="btn btn-primary" type="submit" id="avisSend">Envoyer</button></div>
+    </form>
+    <div class="avis-ok" id="avisOk" hidden><div class="avis-check">✓</div><h2>Merci !</h2><p class="muted">Votre avis est bien arrivé. Pour en discuter, je suis aussi sur <a href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">LinkedIn</a>.</p><button class="btn btn-primary" type="button" data-close>Revenir au site</button></div>
+  </div>
+</div>
+<div class="ovl intro" id="intro" role="dialog" aria-modal="true" aria-label="Présentation d'Insights French Tech" hidden>
+  <div class="ovl-card intro-card">
+    <button class="linkbtn intro-skip" type="button" data-close>Passer</button>
+    <div class="intro-slides">
+      <section class="intro-s" data-i="0">
+        <span class="eyebrow">Bienvenue sur</span>
+        <h2 class="intro-brand">Insights <em>French Tech</em></h2>
+        <p>Les levées de fonds, rachats et fonds VC de la French Tech depuis 2024, mis à jour chaque lundi. Interrogeable aussi depuis Claude ou ChatGPT.</p>
+        <div class="intro-kpis"><div><b data-count="lev">0</b><span>levées</span></div><div><b data-count="ops">0</b><span>exits &amp; M&amp;A</span></div><div><b data-count="inv">0</b><span>investisseurs</span></div></div>
+      </section>
+      <section class="intro-s" data-i="1">
+        <span class="eyebrow intro-new">Nouveau</span>
+        <h2>Les levées en <em>Europe</em></h2>
+        <p>Royaume-Uni, Allemagne, Italie, Espagne : <b data-count="eu">5 275</b> levées depuis 2024, avec une carte, les chiffres par pays et par année, et l'aperçu de chaque startup.</p>
+        <svg class="intro-map" id="introMap" aria-hidden="true"></svg>
+      </section>
+      <section class="intro-s" data-i="2">
+        <span class="eyebrow">Votre avis compte</span>
+        <h2>Dites-moi ce qui <em>manque</em></h2>
+        <p>Le site évolue chaque semaine. L'onglet « Votre avis », sur le côté de l'écran, m'envoie vos remarques en deux clics.</p>
+        <div class="chips"><button class="btn btn-primary" type="button" data-intro-avis>Donner mon avis</button><a class="btn" href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">Me suivre sur LinkedIn</a></div>
+      </section>
+    </div>
+    <div class="intro-nav"><div class="intro-dots" id="introDots"><i></i><i></i><i></i></div><div class="chips"><button class="btn" type="button" id="introPrev">Retour</button><button class="btn btn-primary" type="button" id="introNext" data-autofocus>Suivant</button></div></div>
+  </div>
+</div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Fiche">
   <div class="d-top"><button class="iconbtn" id="dBack" type="button" aria-label="Fiche précédente" disabled>←</button><span class="crumb" id="dCrumb"></span><a class="btn sm" id="dPage" href="#" hidden>Page dédiée ↗</a><button class="btn sm" id="dLink" type="button">Copier le lien</button><button class="iconbtn" id="dClose" type="button" aria-label="Fermer">×</button></div>

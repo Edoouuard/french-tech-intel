@@ -695,6 +695,7 @@ BUILDERS.eu = async () => {
   $$(".scEu").forEach((e) => (e.textContent = `${nf.format(EUR.rows.length)} levées · UK · DE · IT · ES`));
   ["#xrQ", "#xrC", "#xrSec", "#xrSt", "#xrY", "#xrMin", "#xrSort", "#xrEq"].forEach((sel) => $(sel).addEventListener(sel === "#xrQ" ? "input" : "change", () => { EUR.page = 1; xrRender(); }));
   $("#xrReset").addEventListener("click", () => { ["#xrQ", "#xrC", "#xrSec", "#xrSt", "#xrY", "#xrMin"].forEach((s) => ($(s).value = "")); $("#xrSort").value = "d"; $("#xrEq").checked = true; EUR.page = 1; xrRender(); });
+  $("#xrYears").addEventListener("click", (ev) => { const b = ev.target.closest("[data-xc]"); if (b) xrSetCountry(b.dataset.xc); });
   $("#xrCards").addEventListener("click", (ev) => { const b = ev.target.closest("[data-xc]"); if (!b) return; if (b.dataset.xc === "France") { go("levees"); return; } xrSetCountry(b.dataset.xc); });
   xrDrawMap();
   xrRender();
@@ -765,6 +766,7 @@ function xrRenderMap() {
 }
 function xrRender() {
   xrRenderMap();
+  xrRenderYears();
   let r = xrFiltered(true);
   if ($("#xrSort").value === "amt") r = r.slice().sort((a, b) => (b.amount_eur_m || 0) - (a.amount_eur_m || 0));
   const s = xrStats(r);
@@ -774,6 +776,32 @@ function xrRender() {
   $("#xrTable").innerHTML = `<div class="tr head t-deals"><span>Date</span><span>Startup</span><span>Stade</span><span class="r">Montant</span><span>Secteur</span><span>Investisseurs</span></div>` +
     (page.map((d) => `<div class="tr row t-deals" data-eus="${esc(xrKey(d))}"><span class="dt">${fmtMonth(d.date.slice(0, 7))}</span><span class="nm">${esc(d.company)}<small>${esc([d.city, EU_COUNTRY[d.country] || d.country].filter(Boolean).join(", "))}</small></span><span>${stagePill(d.stage)}</span><span class="r amt">${fmtAmt(d.amount_eur_m)}</span><span class="muted" style="font-size:.84rem">${esc(d.sectors.join(", "))}</span><span class="inv">${esc(d.investors.join(", ")) || "Investisseurs non communiqués"}</span></div>`).join("") || `<div class="empty">Aucune levée pour ces filtres.</div>`);
   pager($("#xrPager"), r.length, EUR.page, EUR.per, (p) => { EUR.page = p; xrRender(); $("#xrTable").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+}
+// Tableau pays × année : montant, nombre de levées, ticket médian, évolution, plus gros tour, secteurs clés.
+// Suit les filtres secteur, stade, montant, recherche et equity ; ignore la période et le pays (ce sont les axes).
+function xrRenderYears() {
+  const q = norm($("#xrQ").value), sec = $("#xrSec").value, st = $("#xrSt").value, mn = $("#xrMin").value, eq = $("#xrEq").checked;
+  const [lo, hi] = mn ? mn.split("-").map(Number) : [null, null];
+  const rows = EUR.rows.filter((d) => (!eq || xrIsEq(d)) && (!sec || d.sectors.includes(sec)) && (!st || d.stage === st) &&
+    (!mn || (d.amount_eur_m != null && d.amount_eur_m >= lo && d.amount_eur_m < hi)) &&
+    (!q || norm([d.company, d.city, d.sectors.join(" "), d.investors.join(" ")].join(" ")).includes(q)));
+  const years = [...new Set(EUR.rows.map((r) => r.date.slice(0, 4)))].sort();
+  const lastDate = EUR.rows.reduce((m, r) => (r.date > m ? r.date : m), "");
+  const cell = {}; let max = 1;
+  for (const c of EUR.countries) for (const y of years) { const s = xrStats(rows.filter((r) => r.country === c && r.date.startsWith(y))); cell[c + y] = s; max = Math.max(max, s.tot); }
+  const sel = $("#xrC").value;
+  $("#xrYearsNote").textContent = `${lastDate.slice(0, 4)} : jusqu'au ${new Date(lastDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}${sec || st || q || mn ? " · filtres appliqués" : ""}`;
+  $("#xrYears").innerHTML = `<table class="xr-ytab"><thead><tr><th>Pays</th>${years.map((y) => `<th>${y}${y === lastDate.slice(0, 4) ? " (à date)" : ""}</th>`).join("")}</tr></thead><tbody>` +
+    EUR.countries.map((c) => `<tr${sel && sel !== c ? ' style="opacity:.45"' : ""}><th data-xc="${esc(c)}" title="Filtrer sur ce pays">${esc(EU_COUNTRY[c] || c)}</th>${years.map((y, i) => {
+      const s = cell[c + y], prev = i ? cell[c + years[i - 1]] : null;
+      const partial = y === lastDate.slice(0, 4);
+      const yoy = prev && prev.tot && !partial ? Math.round((s.tot / prev.tot - 1) * 100) : null;
+      return `<td><span class="amt">${s.n ? fmtAmt(s.tot) : "—"}${yoy != null ? `<span class="yoy ${yoy >= 0 ? "up" : "down"}">${yoy >= 0 ? "+" : ""}${yoy} %</span>` : ""}</span>
+        <span class="sub">${nf.format(s.n)} levée${s.n > 1 ? "s" : ""} · médiane ${fmtAmt(s.med)}</span>
+        ${s.top ? `<span class="sub" title="${esc(s.top.company)}">Top : ${esc(s.top.company)} (${fmtAmt(s.top.amount_eur_m)})</span>` : ""}
+        <div class="bar" style="width:${Math.max(2, Math.round(100 * s.tot / max))}%"></div>
+        <div class="secs">${s.secs.slice(0, 3).map((x) => `<span>${esc(x[0])} · ${x[1]}</span>`).join("")}</div></td>`;
+    }).join("")}</tr>`).join("") + `</tbody></table>`;
 }
 // Aperçu d'une startup européenne : ses tours dans la base, ses investisseurs, des levées comparables.
 function xrStartupDetail(key) {
@@ -1331,6 +1359,89 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeDetail();
 });
 
+/* ================= AVIS ET PRÉSENTATION DE PREMIÈRE VISITE ================= */
+const INTRO_KEY = "ift-intro-2026-12"; // changer la clé pour remontrer la présentation après une nouveauté
+let lastFocus = null;
+function openOvl(el) { lastFocus = document.activeElement; el.hidden = false; document.body.style.overflow = "hidden"; const f = el.querySelector("[data-autofocus]") || el.querySelector("textarea, input:not(.hp)"); if (f) setTimeout(() => f.focus({ preventScroll: true }), 50); }
+function closeOvl(el) { el.hidden = true; if ($$(".ovl").every((o) => o.hidden)) document.body.style.overflow = ""; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$$(".ovl").forEach((o) => {
+  o.addEventListener("click", (ev) => { if (ev.target === o || ev.target.closest("[data-close]")) closeOvl(o); });
+  o.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { ev.stopPropagation(); closeOvl(o); } });
+});
+// Fenêtre d'avis
+const AV = { note: null, sujet: "" };
+function openAvis(sujet) {
+  $("#avisForm").hidden = false; $("#avisOk").hidden = true; $("#avisErr").textContent = "";
+  if (sujet) setSujet(sujet);
+  openOvl($("#avisDlg"));
+}
+function setSujet(x) { AV.sujet = AV.sujet === x ? "" : x; $$(".avis-sujets [data-sujet]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.sujet === AV.sujet)); }
+$$(".avis-stars [data-note]").forEach((b) => {
+  b.addEventListener("click", () => { AV.note = +b.dataset.note; $$(".avis-stars [data-note]").forEach((x) => { x.classList.toggle("on", +x.dataset.note <= AV.note); x.setAttribute("aria-checked", +x.dataset.note === AV.note); }); });
+  b.addEventListener("mouseenter", () => $$(".avis-stars [data-note]").forEach((x) => x.classList.toggle("on", +x.dataset.note <= +b.dataset.note)));
+  b.addEventListener("mouseleave", () => $$(".avis-stars [data-note]").forEach((x) => x.classList.toggle("on", AV.note != null && +x.dataset.note <= AV.note)));
+});
+$$(".avis-sujets [data-sujet]").forEach((b) => b.addEventListener("click", () => setSujet(b.dataset.sujet)));
+document.addEventListener("click", (ev) => { const b = ev.target.closest("[data-avis]"); if (b) { ev.preventDefault(); openAvis(current === "eu" || current === "europe" ? "Levées Europe" : ""); } });
+$("#avisForm").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const message = $("#avisMsg").value.trim();
+  if (!AV.note && message.length < 3) { $("#avisErr").textContent = "Donnez une note ou écrivez quelques mots."; return; }
+  $("#avisSend").disabled = true; $("#avisErr").textContent = "Envoi…";
+  try {
+    const r = await fetch("/api/avis", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ note: AV.note, sujet: AV.sujet, message, contact: $("#avisContact").value.trim(), website: $("#avisHp").value, page: location.pathname + location.hash, style: document.documentElement.dataset.style }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || "Envoi impossible");
+    $("#avisForm").hidden = true; $("#avisOk").hidden = false; $("#avisOk .btn").focus();
+    $("#avisMsg").value = ""; $("#avisContact").value = ""; AV.note = null; setSujet(AV.sujet); $$(".avis-stars [data-note]").forEach((x) => x.classList.remove("on"));
+    try { localStorage.setItem("ift-avis-sent", "1"); } catch (e) { /* stockage indisponible */ }
+  } catch (e) {
+    $("#avisErr").innerHTML = `${esc(e.message)}. Vous pouvez aussi m'écrire sur <a href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">LinkedIn</a>.`;
+  } finally { $("#avisSend").disabled = false; }
+});
+// Présentation de première visite : 3 écrans animés
+const IN = { i: 0, n: 3, timers: [] };
+function countUp(el, to) {
+  if (reduce || !to) { el.textContent = nf.format(to); return; }
+  const t0 = performance.now(), dur = 1100;
+  const step = (t) => { const k = Math.min(1, (t - t0) / dur); el.textContent = nf.format(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function introShow(i) {
+  IN.i = Math.max(0, Math.min(IN.n - 1, i));
+  IN.timers.forEach(clearTimeout); IN.timers = [];
+  $$(".intro-s").forEach((s, k) => { s.classList.toggle("on", k === IN.i); s.classList.toggle("past", k < IN.i); s.setAttribute("aria-hidden", k !== IN.i); });
+  $$("#introDots i").forEach((d, k) => d.classList.toggle("on", k === IN.i));
+  $("#introPrev").style.visibility = IN.i ? "visible" : "hidden";
+  $("#introNext").textContent = IN.i === IN.n - 1 ? "Découvrir le site" : IN.i === 1 ? "Suivant" : "Suivant";
+  if (IN.i === 0) { countUp($('[data-count="lev"]'), D.length); countUp($('[data-count="ops"]'), OPS.length); countUp($('[data-count="inv"]'), FUNDS_ENTS.length); }
+  if (IN.i === 1) {
+    $$("#introMap path.lit").forEach((p) => p.classList.remove("lit"));
+    ["UK", "Germany", "Spain", "Italy"].forEach((c, k) => IN.timers.push(setTimeout(() => { const p = $(`#introMap path[data-c="${c}"]`); if (p) p.classList.add("lit"); }, reduce ? 0 : 250 + k * 320)));
+  }
+}
+function introDone() { try { localStorage.setItem(INTRO_KEY, "1"); } catch (e) { /* stockage indisponible */ } }
+function openIntro() {
+  const M = window.IFT_EUMAP, svg = $("#introMap");
+  if (M && !svg.childElementCount) {
+    svg.setAttribute("viewBox", `40 20 ${M.w - 80} ${M.h - 60}`);
+    svg.innerHTML = Object.entries(M.paths).map(([k, d]) => `<path data-c="${esc(k)}" class="${k === "France" ? "fr" : ""}" d="${d}"></path>`).join("");
+  }
+  xrLoad().then(() => { const el = $('[data-count="eu"]'); if (el) el.textContent = nf.format(EUR.rows.length); }).catch(() => {});
+  openOvl($("#intro")); introShow(0); introDone();
+}
+$("#introNext").addEventListener("click", () => { if (IN.i < IN.n - 1) introShow(IN.i + 1); else closeOvl($("#intro")); });
+$("#introPrev").addEventListener("click", () => introShow(IN.i - 1));
+$("#intro").addEventListener("keydown", (ev) => { if (ev.key === "ArrowRight") introShow(IN.i + 1); if (ev.key === "ArrowLeft") introShow(IN.i - 1); });
+$("[data-intro-avis]").addEventListener("click", () => { closeOvl($("#intro")); openAvis(""); });
+$$('#intro .intro-s[data-i="1"] h2').forEach((h) => { h.style.cursor = "pointer"; h.addEventListener("click", () => { closeOvl($("#intro")); go("eu"); }); });
+function maybeIntro() {
+  let seen = true; try { seen = !!localStorage.getItem(INTRO_KEY); } catch (e) { /* stockage indisponible : on ne montre rien */ }
+  const force = /[?&]intro=1\b/.test(location.search);
+  if (!force && (seen || /[?&]nointro\b/.test(location.search) || navigator.webdriver)) return;
+  setTimeout(() => { if ($("#drawer").classList.contains("on")) return; openIntro(); }, 900);
+}
+
 /* ================= DÉMARRAGE ================= */
 $("#liveInfo").textContent = `Mis à jour lundi ${fmtShort(LAST_UPDATE.date)} · 8 h`;
 $("#liveInfo").title = `Prochaine mise à jour : ${fmtLong(LAST_UPDATE.next)} à 8 h`;
@@ -1355,4 +1466,5 @@ if (hasGsap) {
     .fromTo("#v-" + current + " .reveal", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.06, clearProps: "transform,opacity" }, 0.1);
   setTimeout(() => gsap.globalTimeline.getChildren(true, true, false).forEach((t) => t.progress(1)), 3200);
 }
+maybeIntro();
 })();
