@@ -21,23 +21,34 @@ async function readBody(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch (e) { return {}; }
 }
 
-// Jeton du magasin Blob : BLOB_READ_WRITE_TOKEN par défaut, ou toute variable *_READ_WRITE_TOKEN créée avec
-// un préfixe personnalisé lors de la connexion du magasin au projet (valeur « vercel_blob_rw_… »).
-function blobToken() {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return { name: "BLOB_READ_WRITE_TOKEN", value: process.env.BLOB_READ_WRITE_TOKEN };
-  const k = Object.keys(process.env).find((x) => /READ_WRITE_TOKEN$/.test(x) && /^vercel_blob_rw_/.test(process.env[x] || ""));
-  return k ? { name: k, value: process.env[k] } : null;
+// Accès au magasin Blob, deux modes selon la façon dont Vercel l'a relié au projet :
+// - jeton : BLOB_READ_WRITE_TOKEN (ou *_READ_WRITE_TOKEN avec un préfixe), valeur « vercel_blob_rw_… » ;
+// - OIDC (magasins récents) : BLOB_STORE_ID (ou *_STORE_ID) + jeton d'identité Vercel de la requête.
+function blobAuth(req) {
+  const env = process.env, keys = Object.keys(env);
+  if (env.BLOB_READ_WRITE_TOKEN) return { name: "BLOB_READ_WRITE_TOKEN", opts: { token: env.BLOB_READ_WRITE_TOKEN } };
+  const k = keys.find((x) => /READ_WRITE_TOKEN$/.test(x) && /^vercel_blob_rw_/.test(env[x] || ""));
+  if (k) return { name: k, opts: { token: env[k] } };
+  const sid = env.BLOB_STORE_ID ? "BLOB_STORE_ID" : keys.find((x) => /(^|_)STORE_ID$/.test(x) && /^store_/i.test(env[x] || ""));
+  if (sid) {
+    const oidc = (req.headers && req.headers["x-vercel-oidc-token"]) || env.VERCEL_OIDC_TOKEN || "";
+    return { name: sid + (oidc ? " + OIDC" : " (OIDC absent)"), opts: oidc ? { storeId: env[sid], oidcToken: oidc } : { storeId: env[sid] } };
+  }
+  return null;
 }
 
 module.exports = async (req, res) => {
-  const tok = blobToken();
-  // Diagnostic sans secret : /api/avis?diag=1
+  const auth = blobAuth(req);
+  // Diagnostic sans secret : /api/avis?diag=1 (noms des variables seulement, jamais leurs valeurs)
   if (req.method === "GET" && /[?&]diag=1/.test(req.url || "")) {
-    return json(res, 200, { stockage: tok ? "ok (" + tok.name + ")" : "absent", mot_de_passe_admin: process.env.AVIS_ADMIN_TOKEN ? "ok" : "absent", environnement: process.env.VERCEL_ENV || "local", acces: ACCESS });
+    let test = null;
+    if (auth) { try { await require("@vercel/blob").list({ ...auth.opts, prefix: PREFIX, limit: 1 }); test = "lecture ok"; } catch (e) { test = "échec : " + e.message.slice(0, 160); } }
+    return json(res, 200, { stockage: auth ? "ok (" + auth.name + ")" : "absent", test, mot_de_passe_admin: process.env.AVIS_ADMIN_TOKEN ? "ok" : "absent", environnement: process.env.VERCEL_ENV || "local", acces: ACCESS,
+      variables_blob: Object.keys(process.env).filter((x) => /BLOB|STORE/.test(x)).sort() });
   }
-  if (!tok) return json(res, 503, { error: "Stockage des avis non configuré" });
+  if (!auth) return json(res, 503, { error: "Stockage des avis non configuré" });
   const blob = require("@vercel/blob");
-  const T = { token: tok.value };
+  const T = auth.opts;
 
   if (req.method === "POST") {
     const b = await readBody(req);
