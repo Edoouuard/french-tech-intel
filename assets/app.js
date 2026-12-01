@@ -1359,6 +1359,13 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeDetail();
 });
 
+// Barres « Demandez à votre IA » : copier la question d'exemple.
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-copyq]"); if (!b) return;
+  const q = b.closest(".askai").querySelector("q").textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(q) : Promise.reject()).then(() => { b.textContent = "Copiée ✓"; setTimeout(() => (b.textContent = "Copier la question"), 1600); }).catch(() => {});
+});
+
 /* ================= AVIS ET PRÉSENTATION DE PREMIÈRE VISITE ================= */
 const INTRO_KEY = "ift-intro-2026-12"; // changer la clé pour remontrer la présentation après une nouveauté
 let lastFocus = null;

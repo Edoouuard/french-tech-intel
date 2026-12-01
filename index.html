@@ -769,6 +769,22 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .xr-ywrap { overflow-x: auto; }
 @media (max-width: 760px) { .xr-ytab { min-width: 720px; } }
 [data-style="bento"] .xr-ytab .amt, [data-style="bento"] .xr-ytab tbody th { font-weight: 800; letter-spacing: 0; }
+
+/* ---- MCP mis en avant : bouton d'en-tête, onglet, barres « Demandez à votre IA » ---- */
+.aibtn { display: inline-flex; align-items: center; gap: 7px; flex: none; border: 0; cursor: pointer; padding: 8px 14px 8px 11px; border-radius: 99px; background: var(--accent); color: var(--accent-ink, #fff); font: 600 .82rem/1 var(--f-body); position: relative; overflow: hidden; }
+.aibtn svg { width: 16px; height: 16px; }
+.aibtn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%); transform: translateX(-120%); animation: aishine 4s ease-in-out infinite 1.5s; }
+@keyframes aishine { 0%, 60% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@media (max-width: 900px) { .aibtn span { display: none; } .aibtn { padding: 8px; } }
+.tab.tab-ai .ct { background: var(--accent); color: var(--accent-ink, #fff); }
+.askai { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 16px; padding: 12px 16px; margin: -6px 0 20px; border: 1px dashed color-mix(in srgb, var(--accent) 55%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.askai .ic { color: var(--accent); font-size: 1.2rem; }
+.askai p { margin: 0; font-size: .92rem; }
+.askai q { color: var(--muted); font-style: italic; }
+.askai .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 760px) { .askai { grid-template-columns: auto 1fr; } .askai .acts { grid-column: 1 / -1; } }
+[data-style="edito"] .aibtn, [data-style="edito"] .askai { border-radius: 0; }
+@media (prefers-reduced-motion: reduce) { .aibtn::after { animation: none; } }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -785,11 +801,13 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       </a>
       <span class="live" id="liveInfo">Live</span>
       <button class="searchbtn" id="openPal" type="button" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Startup, fonds, acquéreur…</span><kbd>⌘K</kbd></button>
+      <button class="aibtn" type="button" data-go="mcp" aria-label="Utiliser Insights dans Claude ou ChatGPT"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".7"/></svg><span>Dans Claude &amp; ChatGPT</span></button>
       <div class="stylesw" id="styleSw" role="group" aria-label="Style du site"><button type="button" data-style-set="edito" aria-pressed="true">Édito</button><button type="button" data-style-set="bento" aria-pressed="false">Bento</button></div>
       <button class="themebtn" id="themeBtn" type="button" aria-label="Changer de thème"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Vues">
       <button class="tab" role="tab" data-view="ov">Vue d'ensemble</button>
+      <button class="tab tab-ai" role="tab" data-view="mcp">Dans votre IA <span class="ct">MCP</span></button>
       <button class="tab" role="tab" data-view="levees">Levées <span class="ct" id="ct-levees"></span></button>
       <button class="tab" role="tab" data-view="exits">Exits &amp; M&amp;A <span class="ct" id="ct-exits"></span></button>
       <button class="tab" role="tab" data-view="fonds">Fonds VC <span class="ct" id="ct-fonds"></span></button>
@@ -798,7 +816,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <button class="tab" role="tab" data-view="pe">PE Watch <span class="ct" id="ct-pe"></span></button>
       <button class="tab" role="tab" data-view="comps">Comparables</button>
       <button class="tab" role="tab" data-view="acq">Acquéreurs <span class="ct" id="ct-acq"></span></button>
-      <button class="tab" role="tab" data-view="mcp">MCP <span class="ct" style="background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)">IA</span></button>
       <span class="tab-ink" id="tabInk"></span>
     </nav>
   </div>
@@ -869,6 +886,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ LEVÉES ============ -->
   <section class="view" id="v-levees" data-view="levees" hidden>
     <div class="view-head"><h1 class="reveal">Levées de fonds</h1><p class="lede reveal">Chaque tour suivi depuis janvier 2024. Les investisseurs sont cliquables, et ceux qui gèrent un fonds en cours de déploiement apparaissent en couleur.</p><div class="head-links reveal"><a class="btn sm" href="/levees">Levées mois par mois →</a><a class="btn sm" href="/startups">Annuaire des startups →</a></div></div>
+    <div class="askai reveal"><span class="ic" aria-hidden="true">✦</span><p><b>Demandez-le à votre IA.</b> <q>Quelles startups IA françaises ont levé plus de 10 M€ depuis septembre, et avec quels fonds ?</q></p><div class="acts"><button class="btn sm" type="button" data-copyq>Copier la question</button><button class="btn btn-primary sm" type="button" data-go="mcp">Brancher Insights →</button></div></div>
     <div class="strip reveal" id="lStrip"></div>
     <div class="panel reveal">
       <div class="filters">
@@ -889,6 +907,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ EXITS ============ -->
   <section class="view" id="v-eu" data-view="eu" hidden>
     <div class="view-head"><h1 class="reveal">Levées en <em>Europe</em></h1><p class="lede reveal">Royaume-Uni, Allemagne, Italie et Espagne depuis janvier 2024. Cliquez sur un pays pour filtrer, puis sur une startup pour voir son aperçu. Montants en euros au taux BCE du jour de l'annonce.</p></div>
+    <div class="askai reveal"><span class="ic" aria-hidden="true">✦</span><p><b>Demandez-le à votre IA.</b> <q>Compare les levées fintech en Allemagne et au Royaume-Uni en 2025.</q></p><div class="acts"><button class="btn sm" type="button" data-copyq>Copier la question</button><button class="btn btn-primary sm" type="button" data-go="mcp">Brancher Insights →</button></div></div>
     <div class="scope reveal" role="group" aria-label="Europe : levées ou fonds"><button type="button" data-go="eu" aria-pressed="true"><b>Levées</b><small class="scEu">UK · DE · IT · ES</small></button><button type="button" data-go="europe" aria-pressed="false"><b>Fonds VC en déploiement</b><small class="scAf"></small></button></div>
     <div class="xr-top reveal">
       <div class="xr-map panel"><div class="xr-map-h"><span class="eyebrow">Equity levé par pays</span><span class="mono muted" id="xrMapNote"></span></div><svg id="xrMap" role="img" aria-label="Carte des levées par pays"></svg><div class="xr-legend" id="xrLegend"></div></div>
@@ -915,6 +934,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </section>
   <section class="view" id="v-exits" data-view="exits" hidden>
     <div class="view-head"><h1 class="reveal">Exits &amp; M&amp;A</h1><p class="lede reveal">Acquisitions, IPO, OPA et LBO de la French Tech, avec acquéreur, montant, contexte et fiche société quand elle existe.</p></div>
+    <div class="askai reveal"><span class="ic" aria-hidden="true">✦</span><p><b>Demandez-le à votre IA.</b> <q>Quels groupes étrangers ont racheté des startups françaises en 2026 ?</q></p><div class="acts"><button class="btn sm" type="button" data-copyq>Copier la question</button><button class="btn btn-primary sm" type="button" data-go="mcp">Brancher Insights →</button></div></div>
     <div class="strip reveal" id="eStrip"></div>
     <div class="panel reveal">
       <div class="filters">
@@ -933,6 +953,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ FONDS ============ -->
   <section class="view" id="v-fonds" data-view="fonds" hidden>
     <div class="view-head"><h1 class="reveal">Fonds VC et investisseurs</h1><p class="lede reveal">Les fonds et investisseurs actifs en France, avec leur rythme réel de deals : fonds VC, clubs d'investisseurs, corporates, investisseurs publics, grands fonds internationaux et business angels (étiquette « Business Angel »). Quand un de ses véhicules est en cours de déploiement, la fiche détaille sa thèse, son ticket, ses LPs et son équipe.</p><div class="head-links reveal"><a class="btn sm" href="/fonds">Annuaire des fonds →</a></div></div>
+    <div class="askai reveal"><span class="ic" aria-hidden="true">✦</span><p><b>Demandez-le à votre IA.</b> <q>Quels fonds VC français sont en déploiement et investissent en seed dans le climat ?</q></p><div class="acts"><button class="btn sm" type="button" data-copyq>Copier la question</button><button class="btn btn-primary sm" type="button" data-go="mcp">Brancher Insights →</button></div></div>
     <div class="strip reveal" id="fStrip"></div>
     <div class="deploy-line reveal">
       <div class="ph"><h3>Fonds en cours de déploiement</h3><p id="dlNote"></p></div>
@@ -1007,6 +1028,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ PE ============ -->
   <section class="view" id="v-pe" data-view="pe" hidden>
     <div class="view-head"><h1 class="reveal">PE Watch</h1><p class="lede reveal">Les LBO français suivis, de l'entrée à la sortie. La bande claire marque la fenêtre de sortie attendue : au-delà, la participation est en retard.</p></div>
+    <div class="askai reveal"><span class="ic" aria-hidden="true">✦</span><p><b>Demandez-le à votre IA.</b> <q>Quelles opérations de LBO dans la tech française ce trimestre ?</q></p><div class="acts"><button class="btn sm" type="button" data-copyq>Copier la question</button><button class="btn btn-primary sm" type="button" data-go="mcp">Brancher Insights →</button></div></div>
     <div class="strip reveal" id="pStrip"></div>
     <div class="panel reveal">
       <div class="filters">
@@ -1021,6 +1043,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ COMPARABLES ============ -->
   <section class="view" id="v-comps" data-view="comps" hidden>
     <div class="view-head"><h1 class="reveal">Comparables</h1><p class="lede reveal">Situez un tour face aux deals comparables : même secteur, même tranche, même période. Entrez votre montant pour voir où il se place.</p></div>
+    <div class="askai reveal"><span class="ic" aria-hidden="true">✦</span><p><b>Demandez-le à votre IA.</b> <q>Trouve des comparables de rachat pour une startup SaaS RH française.</q></p><div class="acts"><button class="btn sm" type="button" data-copyq>Copier la question</button><button class="btn btn-primary sm" type="button" data-go="mcp">Brancher Insights →</button></div></div>
     <div class="grid">
       <div class="panel c4 reveal">
         <div style="display:flex;flex-direction:column;gap:12px">
@@ -1042,6 +1065,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ ACQUÉREURS ============ -->
   <section class="view" id="v-acq" data-view="acq" hidden>
     <div class="view-head"><h1 class="reveal">Acquéreurs</h1><p class="lede reveal">Qui rachète la French Tech : corporates, ETI, fonds et SPAC, avec leur rythme et leurs secteurs de prédilection.</p></div>
+    <div class="askai reveal"><span class="ic" aria-hidden="true">✦</span><p><b>Demandez-le à votre IA.</b> <q>Quels sont les acquéreurs les plus actifs de startups françaises depuis 2024 ?</q></p><div class="acts"><button class="btn sm" type="button" data-copyq>Copier la question</button><button class="btn btn-primary sm" type="button" data-go="mcp">Brancher Insights →</button></div></div>
     <div class="strip reveal" id="aStrip"></div>
     <div class="panel reveal">
       <div class="filters"><div class="field grow"><label for="aQ">Recherche</label><input class="input" id="aQ" placeholder="Acquéreur, secteur…"></div>
