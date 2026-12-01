@@ -23,7 +23,11 @@ async function run(url) {
   const src = await tool("search_deals", { query: "Patrowl", limit: 1 });
   console.log("source d'une levée :", JSON.stringify((src.deals[0] || {}).sources || null));
   const eu = await tool("search_europe_deals", { country: "UK", since: "2026-01", sort: "amount", limit: 3 });
-  console.log("Europe (UK) :", eu.total, "levées depuis 2026-01 ·", eu.deals.map((x) => `${x.company} ${x.amount_eur_m}M ${x.source_url ? "✓source" : "sans source"}`).join(" | "));
+  console.log("Europe (UK) :", eu.total, "levées depuis 2026-01 ·", eu.deals.map((x) => `${x.company} ${x.amount_eur_m}M`).join(" | "));
+  const de = await tool("search_europe_deals", { country: "Allemagne", limit: 1 });
+  if (!de.total) throw new Error("search_europe_deals : alias Allemagne sans résultat");
+  if (/tech\.eu/i.test(JSON.stringify([eu, de]))) throw new Error("search_europe_deals ne doit pas mentionner Tech.eu");
+  console.log("Europe (Allemagne) :", de.total, "levées · pays couverts :", eu.coverage.countries.join(", "));
   const s = await tool("data_status");
   console.log("données :", s.latest, s.counts.deals, "levées");
 }
