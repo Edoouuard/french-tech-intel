@@ -20,7 +20,7 @@ async function get(url, tries = 5) {
   for (let k = 0; k < tries; k++) {
     const res = await fetch(url, { headers: { "user-agent": "insights-french-tech-sync (+https://www.insights-french-tech.com)" } });
     if (res.status === 429) { await sleep((Number(res.headers.get("retry-after")) || 30) * 1000); continue; }
-    if (!res.ok) { if (k === tries - 1) throw new Error(`${res.status} ${url}`); await sleep(3000); continue; }
+    if (!res.ok) { if (res.status === 400 || k === tries - 1) throw new Error(`${res.status} ${url} ${(await res.text()).slice(0, 300)}`); await sleep(3000); continue; }
     return res.json();
   }
   throw new Error("échec " + url);

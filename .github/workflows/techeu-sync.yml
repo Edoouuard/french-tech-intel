@@ -23,7 +23,7 @@ jobs:
       - name: Télécharger UK et France depuis 2024
         run: |
           node tools/techeu-sync.js --country UK --from 2024-01-01
-          node tools/techeu-sync.js --country FR --from 2024-01-01 --exits
+          node tools/techeu-sync.js --country France --from 2024-01-01 --exits
       - name: Publier sur la branche data-techeu
         run: |
           git config user.name "techeu-sync"
