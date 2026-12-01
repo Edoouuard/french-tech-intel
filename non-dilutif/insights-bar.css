@@ -7,7 +7,7 @@
 .lg-edito b { font-family: "Alegreya", Georgia, serif; font-weight: 500; font-size: 1.3rem; letter-spacing: -0.02em; line-height: 1; }
 .lg-edito b i { font-style: normal; color: var(--terra); }
 .lg-edito small { font-family: "Alegreya Sans", sans-serif; font-weight: 700; font-size: .55rem; letter-spacing: .26em; }
-.lg-bento { gap: 0 !important; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.2rem; letter-spacing: -0.04em; }
+.lg-bento { gap: 0 !important; font-family: "Big Shoulders Display", "Arial Narrow", sans-serif; font-weight: 800; font-size: 1.45rem; letter-spacing: 0; }
 .lg-bento .dot { position: relative; }
 .lg-bento .dot::after { content: ""; position: absolute; left: 50%; top: .16em; width: .3em; height: .3em; margin-left: -.15em; border-radius: 50%; background: #FF5A36; }
 .ift-links { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
@@ -55,7 +55,7 @@ main.home .ssr { padding-top: 140px; }
   --ink: #0E0E10; --ink-2: #3A3A40; --ink-3: #66666E; --line: #DEDEDA; --line-2: #C4C4BE;
   --terra: #C23A17; --terra-2: #A02F12; --brass: #B08A00;
   --c-sub: #2438F0; --c-pret: #00875F; --c-gar: #5B6BE0; --c-fisc: #B08A00; --c-vd: #C23A17; --ok: #00875F; --warn: #B08A00; --hot: #C23A17;
-  --serif: "Space Grotesk", "Helvetica Neue", system-ui, sans-serif; --font: "Inter", "Helvetica Neue", system-ui, sans-serif; --mono: "Space Grotesk", "Helvetica Neue", system-ui, sans-serif;
+  --serif: "Big Shoulders Display", "Oswald", "Arial Narrow", sans-serif; --font: "Familjen Grotesk", "Helvetica Neue", system-ui, sans-serif; --mono: "Familjen Grotesk", "Helvetica Neue", system-ui, sans-serif;
   --r: 18px; --grain: none; color-scheme: light;
 }
 :root[data-style="edito"][data-theme="dark"] {
@@ -82,7 +82,7 @@ main.home .ssr { padding-top: 140px; }
 }
 [data-style="edito"] .top:not(.over) { border-bottom: 3px double var(--ink); }
 [data-style="edito"] .brand b { font-weight: 500; }
-[data-style="bento"] .brand b { font-weight: 700; letter-spacing: -0.04em; }
+[data-style="bento"] .brand b { font-weight: 800; letter-spacing: 0; }
 [data-style="bento"] .cta-top { border-radius: 99px; }
-[data-style="bento"] main h1, [data-style="bento"] main h2, [data-style="bento"] main h3 { font-weight: 700; letter-spacing: -0.04em; }
+[data-style="bento"] main h1, [data-style="bento"] main h2, [data-style="bento"] main h3 { font-weight: 800; letter-spacing: -0.005em; }
 [data-style="edito"] main h1, [data-style="edito"] main h2 { font-weight: 500; letter-spacing: -0.02em; }

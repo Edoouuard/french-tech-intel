@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..900;1,400..900&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&family=Big+Shoulders+Display:wght@500;600;700;800;900&family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500&display=swap">
 <script>(function(){var s=null;try{s=localStorage.getItem("ift-style");}catch(e){}document.documentElement.dataset.style=(s==="bento"||s==="edito")?s:"edito";})();</script>
 <style>
 /* Layout : application à onglets — barre de commande, vues en grille 12 colonnes, fiches en panneau latéral. */
@@ -481,9 +481,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   --signal: #C23A17; --warn: #C23A17; --ok: #00875F;
   --shadow: 0 30px 70px -35px rgba(14, 14, 16, 0.3);
   --s0: #2438F0; --s1: #FF5A36; --s2: #00A884; --s3: #F2B705; --s4: #7C8CFF; --s5: #0E0E10; --s6: #9A9AA3;
-  --f-display: "Space Grotesk", "Helvetica Neue", system-ui, sans-serif;
-  --f-body: "Inter", "Helvetica Neue", system-ui, sans-serif;
-  --f-mono: "Space Grotesk", "Helvetica Neue", system-ui, sans-serif;
+  --f-display: "Big Shoulders Display", "Oswald", "Arial Narrow", sans-serif;
+  --f-body: "Familjen Grotesk", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "Familjen Grotesk", "Helvetica Neue", system-ui, sans-serif;
   --r: 24px; --maxw: 1320px; --coral: #FF5A36;
   color-scheme: light;
 }
@@ -525,7 +525,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .lg-edito b { font-family: "Alegreya", Georgia, serif; font-weight: 500; font-size: 1.75rem; letter-spacing: -0.02em; line-height: 1; }
 .lg-edito b i { font-style: normal; color: var(--accent); }
 .lg-edito small { font-family: "Alegreya Sans", sans-serif; font-weight: 700; font-size: .6rem; letter-spacing: .28em; color: var(--fg); }
-.lg-bento { gap: 0 !important; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.04em; }
+.lg-bento { gap: 0 !important; font-family: "Big Shoulders Display", "Arial Narrow", sans-serif; font-weight: 800; font-size: 1.75rem; letter-spacing: 0; }
 .lg-bento .dot { position: relative; }
 .lg-bento .dot::after { content: ""; position: absolute; left: 50%; top: .16em; width: .3em; height: .3em; margin-left: -.15em; border-radius: 50%; background: var(--coral, #FF5A36); }
 .stylesw { display: inline-flex; flex: none; padding: 3px; gap: 2px; border: 1px solid var(--line-strong); background: var(--bg-2); }
@@ -592,9 +592,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 [data-style="bento"] .searchbtn { border-radius: 99px; border-color: transparent; background: var(--bg); }
 [data-style="bento"] .themebtn { border-radius: 99px; border-color: transparent; background: var(--bg); }
 [data-style="bento"] main { padding-top: 22px; }
-[data-style="bento"] h1, [data-style="bento"] h2, [data-style="bento"] h3 { font-weight: 700; letter-spacing: -0.035em; }
+[data-style="bento"] h1, [data-style="bento"] h2, [data-style="bento"] h3 { font-weight: 800; letter-spacing: -0.005em; }
 [data-style="bento"] h3 { font-size: 1.3rem; }
-[data-style="bento"] .view-head h1 { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 700; letter-spacing: -0.05em; line-height: .95; max-width: 16ch; }
+[data-style="bento"] .view-head h1 { font-size: clamp(3rem, 7vw, 5.8rem); font-weight: 800; letter-spacing: -0.01em; line-height: .92; max-width: 16ch; }
 [data-style="bento"] .view-head h1 em { color: var(--accent); }
 [data-style="bento"] .panel, [data-style="bento"] .kpi, [data-style="bento"] .strip, [data-style="bento"] .icard, [data-style="bento"] .dcard, [data-style="bento"] .vehicle, [data-style="bento"] .foreign, [data-style="bento"] .toolc { border: 0; border-radius: var(--r); background: var(--bg-2); }
 [data-style="bento"] .panel { padding: 24px; }
@@ -610,7 +610,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 [data-style="bento"] .kpi { padding: 24px; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; }
 [data-style="bento"] .kpi::after { display: none; }
 [data-style="bento"] .kpi .k { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: .86rem; font-weight: 600; color: inherit; opacity: .75; }
-[data-style="bento"] .kpi .v { font-weight: 700; font-size: clamp(2.6rem, 4.6vw, 3.8rem); letter-spacing: -0.05em; }
+[data-style="bento"] .kpi .v { font-weight: 800; font-size: clamp(3rem, 5.2vw, 4.4rem); letter-spacing: -0.01em; }
 [data-style="bento"] .kpi .s { color: inherit; opacity: .75; }
 [data-style="bento"] .kpi .deploy { color: inherit; border-top-color: color-mix(in srgb, currentColor 25%, transparent); }
 [data-style="bento"] .kpi .deploy i { background: currentColor; box-shadow: none; }
