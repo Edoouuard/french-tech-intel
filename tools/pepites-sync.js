@@ -32,9 +32,11 @@ const text = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/
   for (let page = 0; page < 200 && oldestSeen >= from.slice(0, 7); page++) {
     const html = await get(`${BASE}/blog${page ? "?page=" + page : ""}`);
     if (!html) break;
-    for (const m of html.matchAll(/\/blog\/(\d{4})\/(\d{2})\/\d{2}\//g)) { const ym = `${m[1]}-${m[2]}`; if (ym < oldestSeen) oldestSeen = ym; }
+    // Date médiane des articles de la page (les blocs latéraux contiennent de vieux liens).
+    const dates = [...html.matchAll(/\/blog\/(\d{4})\/(\d{2})\/\d{2}\//g)].map((m) => `${m[1]}-${m[2]}`).sort();
+    if (dates.length) oldestSeen = dates[Math.floor(dates.length / 2)];
     for (const m of html.matchAll(RE)) { const date = `${m[1]}-${m[2]}-${m[3]}`; if (date >= from) urls.set(BASE + m[0], date); }
-    process.stderr.write(`page ${page} · ${urls.size} récaps · plus ancien ${oldestSeen}\r`);
+    process.stderr.write(`page ${page} · ${urls.size} récaps · médiane ${oldestSeen}\n`);
     await sleep(800);
   }
   process.stderr.write("\n");
