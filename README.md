@@ -52,7 +52,7 @@ Conventions : `j` (jour) est toujours renseigné sur les nouvelles levées ; qua
 
 URL : `https://www.insights-french-tech.com/mcp` (Streamable HTTP, sans authentification). Mode d'emploi dans l'onglet « MCP » du site.
 
-29 outils (financements non dilutifs, levées, investisseurs, fonds européens, exits, dossier de levée, nouveautés de la semaine, comparaison de fonds, co-investisseurs, tour suivant, tendances sectorielles, acquéreurs probables), 4 parcours guidés (`preparer_levee`, `brief_investisseur`, `veille_hebdo`, `strategie_sortie`) et la ressource `insights://methodologie`. Code dans `lib/model.js` et `lib/tools.js`.
+30 outils (financements non dilutifs, levées France avec leurs sources, levées Europe (`search_europe_deals`), investisseurs, fonds européens, exits, dossier de levée, nouveautés de la semaine, comparaison de fonds, co-investisseurs, tour suivant, tendances sectorielles, acquéreurs probables), 4 parcours guidés (`preparer_levee`, `brief_investisseur`, `veille_hebdo`, `strategie_sortie`) et la ressource `insights://methodologie`. Code dans `lib/model.js` et `lib/tools.js`.
 
 Mesure d'usage : `lib/mcp-tracking.js` envoie un événement Vercel Web Analytics par connexion (« MCP connexion » : nom et version du client), par appel d'outil (« MCP outil » : outil, paramètres résumés, client, résultat ok / vide / introuvable, durée) et par parcours guidé (« MCP parcours »). À consulter dans Vercel > Analytics > Events. Rien n'est envoyé hors de Vercel (tests locaux).
 
@@ -61,3 +61,10 @@ npm install
 npm run mcp:test                                              # test local
 node tools/test-mcp.js https://www.insights-french-tech.com/mcp   # test de la prod
 ```
+
+## Sources et levées européennes
+
+- Chaque levée (`LD_BASE`) et opération (`MD_BASE`) porte un champ `src` : `[{ "n": "Nom de la source", "u": "https://…" }]`, affiché sur les fiches, les pages SEO et dans les réponses du MCP (`sources`). `npm run check` donne le taux de lignes sourcées.
+- Le workflow GitHub « Synchro des sources » (chaque lundi 05:17 UTC, ou à la demande) publie sur la branche `data-techeu` les levées Royaume-Uni, Allemagne, Italie et Espagne (et une liste de contrôle France) du [Tech.eu Funding Explorer](https://funding.tech.eu) (licence CC BY 4.0) et le texte des récapitulatifs hebdomadaires de Les Pépites Tech.
+- `node tools/techeu-europe.js <dossier>` (par défaut UK Germany Italy Spain) reconstruit `data/europe-rounds.json` (vue « Levées Europe » et outil MCP `search_europe_deals`) ; `node tools/pepites-sources.js <dossier>` ajoute aux lignes France le lien du récapitulatif Les Pépites Tech qui les cite. Les sources des lignes France sont toujours des articles ou communiqués, jamais Tech.eu.
+- Licence CC BY 4.0 : l'attribution tient dans la mention discrète en bas de la vue « Levées Europe ». Ne pas la retirer tant que ces données sont publiées.

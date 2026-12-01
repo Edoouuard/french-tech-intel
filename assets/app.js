@@ -188,7 +188,7 @@ const inPeriod = (date, p) => !p || (p === "12m" ? (date || "") >= SINCE12 : (da
 const SECTORS = Object.entries(D.reduce((a, d) => ((a[d.sector_raw] = (a[d.sector_raw] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1]).map(([k]) => k).filter(Boolean);
 
 /* ================= ROUTAGE ================= */
-const VIEWS = ["ov", "levees", "exits", "fonds", "europe", "pe", "comps", "acq", "mcp"];
+const VIEWS = ["ov", "levees", "eu", "exits", "fonds", "europe", "pe", "comps", "acq", "mcp"];
 const built = new Set();
 const BUILDERS = {};
 let current = null;
@@ -665,6 +665,39 @@ function renderAcq() {
   pager($("#aPager"), r.length, A.page, A.per, (p) => { A.page = p; renderAcq(); });
 }
 
+/* ================= LEVÉES EUROPE (hors France) ================= */
+const EUR = { page: 1, per: 30, rows: [] };
+const EU_COUNTRY = { UK: "Royaume-Uni", France: "France", Germany: "Allemagne", Italy: "Italie", Spain: "Espagne", Netherlands: "Pays-Bas", Sweden: "Suède" };
+BUILDERS.eu = async () => {
+  let data;
+  try { data = await (await fetch("/data/europe-rounds.json", { cache: "force-cache" })).json(); }
+  catch (e) { $("#euTable").innerHTML = `<div class="empty">Impossible de charger les levées européennes. Réessayez dans un instant.</div>`; return; }
+  EUR.rows = data.rows.map((r) => ({ date: r[0], company: r[1], city: r[2], country: r[3], stage: r[4], amount_eur_m: r[5], sectors: r[6], investors: r[7] ? r[7].split(" | ") : [] }));
+  const countries = [...new Set(EUR.rows.map((r) => r.country))];
+  $("#euC").innerHTML = (countries.length > 1 ? `<option value="">Tous les pays</option>` : "") + countries.map((c) => `<option value="${esc(c)}">${esc(EU_COUNTRY[c] || c)}</option>`).join("");
+  const stages = ["Pre-seed", "Seed", "Série A", "Série B", "Série C", "Série D+", "Growth", "Dette", "Subvention", "Autre"].filter((s) => EUR.rows.some((r) => r.stage === s));
+  $("#euSt").innerHTML = opt(stages, "Tous les stades");
+  const eq = (r) => r.stage !== "Dette" && r.stage !== "Subvention";
+  const y12 = EUR.rows.filter((r) => r.date >= SINCE12), withM = y12.filter((r) => r.amount_eur_m && eq(r));
+  const top = withM.slice().sort((a, b) => b.amount_eur_m - a.amount_eur_m)[0];
+  $("#euStrip").innerHTML = [[nf.format(EUR.rows.length), `levées suivies depuis 2024 · ${nf.format(y12.length)} sur 12 mois`], [fmtAmt(withM.reduce((s, r) => s + r.amount_eur_m, 0)), "levés en equity sur 12 mois (hors dette)"], [fmtAmt(median(withM.map((r) => r.amount_eur_m))), "ticket médian (12 mois)"], [esc(top ? top.company : "—"), top ? `plus gros tour · ${fmtAmt(top.amount_eur_m)}` : "plus gros tour"]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  $("#euFetched").textContent = data.meta.fetchedAt ? `Synchronisé le ${new Date(data.meta.fetchedAt).toLocaleDateString("fr-FR")}.` : "";
+  ["#euQ", "#euC", "#euSt", "#euY", "#euMin", "#euSort"].forEach((sel) => $(sel).addEventListener(sel === "#euQ" ? "input" : "change", () => { EUR.page = 1; renderEu(); }));
+  renderEu();
+};
+function renderEu() {
+  const q = norm($("#euQ").value), c = $("#euC").value, st = $("#euSt").value, yr = $("#euY").value, mn = $("#euMin").value;
+  const [lo, hi] = mn ? mn.split("-").map(Number) : [null, null];
+  let r = EUR.rows.filter((d) => (!c || d.country === c) && (!st || d.stage === st) && inPeriod(d.date, yr) &&
+    (!mn || (d.amount_eur_m != null && d.amount_eur_m >= lo && d.amount_eur_m < hi)) &&
+    (!q || norm([d.company, d.city, d.sectors, d.investors.join(" ")].join(" ")).includes(q)));
+  if ($("#euSort").value === "amt") r = r.slice().sort((a, b) => (b.amount_eur_m || 0) - (a.amount_eur_m || 0));
+  const page = r.slice((EUR.page - 1) * EUR.per, EUR.page * EUR.per);
+  $("#euTable").innerHTML = `<div class="tr head t-deals"><span>Date</span><span>Startup</span><span>Stade</span><span class="r">Montant</span><span>Secteur</span><span>Investisseurs</span></div>` +
+    (page.map((d) => `<div class="tr row t-deals" style="cursor:default"><span class="dt">${fmtMonth(d.date.slice(0, 7))}</span><span class="nm">${esc(d.company)}<small>${esc([d.city, EU_COUNTRY[d.country] || d.country].filter(Boolean).join(", "))}</small></span><span>${stagePill(d.stage)}</span><span class="r amt">${fmtAmt(d.amount_eur_m)}</span><span class="muted" style="font-size:.84rem">${esc(d.sectors)}</span><span class="inv">${esc(d.investors.join(", ")) || "Investisseurs non communiqués"}</span></div>`).join("") || `<div class="empty">Aucune levée pour ces filtres.</div>`);
+  pager($("#euPager"), r.length, EUR.page, EUR.per, (p) => { EUR.page = p; renderEu(); });
+}
+
 /* ================= FICHES ================= */
 const stack = [];
 function openDetail(ref, push = true) {
@@ -719,6 +752,7 @@ $("#dLink").addEventListener("click", () => copyText(location.href));
 $("#dClose").addEventListener("click", closeDetail);
 $("#scrim").addEventListener("click", closeDetail);
 $("#dBack").addEventListener("click", () => { stack.pop(); const prev = stack[stack.length - 1]; if (prev) openDetail(prev, false); });
+const srcLinks = (a) => (a && a.length ? a.map((x) => `<a class="src-link" href="${esc(x.url)}" target="_blank" rel="noopener nofollow">${esc(x.name)} ↗</a>`).join(" ") : "");
 const sec = (t, body) => (body ? `<div class="d-sec"><h4>${t}</h4>${body}</div>` : "");
 const facts4 = (arr) => `<div class="facts4">${arr.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>`;
 function qChart(deals) {
@@ -793,7 +827,7 @@ function startupDetail(name) {
   const last = deals[deals.length - 1] || {};
   const pitch = (deals.find((d) => d.pitch) || {}).pitch || (s && s.pitch) || (ops[0] && ops[0].description) || PITCH.get(n) || "";
   const invs = [...new Set(deals.flatMap((d) => d.investors))];
-  const tl = [...deals.map((d) => ({ date: d.date, h: `${esc(d.stage_raw || "Tour")}`, v: fmtAmt(d.amount_eur_m), p: invLinks(d.investors) || "Investisseurs non communiqués", exit: false })), ...ops.map((o) => ({ date: o.date, h: `${esc(o.type)} par ${esc(o.acquirer)}`, v: fmtAmt(o.amount_eur_m), p: esc(o.context || o.description || ""), exit: true }))].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+  const tl = [...deals.map((d) => ({ date: d.date, h: `${esc(d.stage_raw || "Tour")}`, v: fmtAmt(d.amount_eur_m), p: (invLinks(d.investors) || "Investisseurs non communiqués") + (d.sources.length ? `<span class="src-row">Source : ${srcLinks(d.sources)}</span>` : ""), exit: false })), ...ops.map((o) => ({ date: o.date, h: `${esc(o.type)} par ${esc(o.acquirer)}`, v: fmtAmt(o.amount_eur_m), p: esc(o.context || o.description || ""), exit: true }))].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
   return `<div><div class="d-title"><span class="av">${esc(initials(name))}</span><div><h2>${esc((s && s.name) || name)}</h2><div class="d-tags">${last.sector_raw || (s && s.sector_raw) ? `<span class="pill">${esc(last.sector_raw || s.sector_raw)}</span>` : ""}${stagePill(last.stage_raw || (s && s.stage_raw))}${ops.length ? '<span class="deploy-tag">EXIT</span>' : ""}</div></div></div></div>
     ${pitch ? `<p style="font-size:1.05rem;color:var(--muted);max-width:60ch">${esc(pitch)}</p>` : ""}
     ${facts4([[fmtAmt(tot), "levés (suivis)"], [deals.length, "tours suivis"], [fmtMonth(last.date), "dernier tour"], [invs.filter((i) => !isGeneric(i)).length, "investisseurs"]])}
@@ -812,6 +846,7 @@ function opDetail(id) {
     ${o.context ? sec("Contexte", `<p style="white-space:pre-line">${esc(o.context)}</p>`) : ""}
     ${facts.length ? sec("Société", `<dl class="kv">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`) : ""}
     <div class="chips">${hasSt ? `<button class="btn" type="button" data-startup="${esc(o.target)}">Historique de ${esc(o.target)} →</button>` : ""}<button class="btn" type="button" data-buyer="${esc(norm(o.acquirer))}">Toutes les opérations de ${esc(o.acquirer)} →</button></div>
+    ${o.sources.length ? sec("Sources", `<p class="src-row">${srcLinks(o.sources)}</p>`) : ""}
     <p class="mono muted">Source : Insights French Tech${o.source ? " · " + esc(o.source) : ""}.</p>`;
 }
 function buyerDetail(k) {
