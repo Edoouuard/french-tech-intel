@@ -192,7 +192,7 @@ const VIEWS = ["ov", "levees", "eu", "exits", "fonds", "europe", "pe", "comps", 
 const built = new Set();
 const BUILDERS = {};
 let current = null;
-const TAB_OF = { eu: "levees" };
+const TAB_OF = { europe: "eu" };
 function moveInk() {
   const t = $(`.tab[data-view="${TAB_OF[current] || current}"]`), ink = $("#tabInk");
   if (!t) return;
@@ -692,7 +692,7 @@ BUILDERS.eu = async () => {
   $("#xrSec").innerHTML = opt([...secCount].sort((a, b) => b[1] - a[1]).map((x) => x[0]), "Tous les secteurs");
   $("#xrSt").innerHTML = opt(["Pre-seed", "Seed", "Série A", "Série B", "Série C", "Série D+", "Growth", "Crowdfunding", "Dette", "Subvention", "Non précisé"].filter((s) => EUR.rows.some((r) => r.stage === s)), "Tous les stades");
   $("#xrFetched").textContent = EUR.meta.fetchedAt ? `Synchronisé le ${new Date(EUR.meta.fetchedAt).toLocaleDateString("fr-FR")}.` : "";
-  $("#scEu").textContent = $("#scEu2").textContent = `${nf.format(EUR.rows.length)} levées · UK · DE · IT · ES`;
+  $$(".scEu").forEach((e) => (e.textContent = `${nf.format(EUR.rows.length)} levées · UK · DE · IT · ES`));
   ["#xrQ", "#xrC", "#xrSec", "#xrSt", "#xrY", "#xrMin", "#xrSort", "#xrEq"].forEach((sel) => $(sel).addEventListener(sel === "#xrQ" ? "input" : "change", () => { EUR.page = 1; xrRender(); }));
   $("#xrReset").addEventListener("click", () => { ["#xrQ", "#xrC", "#xrSec", "#xrSt", "#xrY", "#xrMin"].forEach((s) => ($(s).value = "")); $("#xrSort").value = "d"; $("#xrEq").checked = true; EUR.page = 1; xrRender(); });
   $("#xrCards").addEventListener("click", (ev) => { const b = ev.target.closest("[data-xc]"); if (!b) return; if (b.dataset.xc === "France") { go("levees"); return; } xrSetCountry(b.dataset.xc); });
@@ -1335,12 +1335,11 @@ document.addEventListener("keydown", (e) => {
 $("#liveInfo").textContent = `Mis à jour lundi ${fmtShort(LAST_UPDATE.date)} · 8 h`;
 $("#liveInfo").title = `Prochaine mise à jour : ${fmtLong(LAST_UPDATE.next)} à 8 h`;
 $("#ct-levees").textContent = nf.format(D.length);
-$("#scFr").textContent = $("#scFr2").textContent = `${nf.format(D.length)} levées · sources presse`;
 $("#ct-exits").textContent = OPS.length;
 $("#ct-fonds").textContent = FUNDS_ENTS.length;
 $("#ct-pe").textContent = PE.length;
 $("#ct-acq").textContent = BUYERS.length;
-$("#ct-europe").textContent = AF.length;
+$$(".scAf").forEach((e) => (e.textContent = `${AF.length} fonds suivis`));
 const fondsQs = location.hash.match(/^#fonds\?(.*)$/);
 const start = fondsQs ? "fonds" : decodeURIComponent(location.hash.replace("#", ""));
 const deep = start.match(/^(fund|ent|startup|op|buyer|pe|eus):(.+)$/);

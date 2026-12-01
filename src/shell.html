@@ -703,7 +703,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       <button class="tab" role="tab" data-view="levees">Levées <span class="ct" id="ct-levees"></span></button>
       <button class="tab" role="tab" data-view="exits">Exits &amp; M&amp;A <span class="ct" id="ct-exits"></span></button>
       <button class="tab" role="tab" data-view="fonds">Fonds VC <span class="ct" id="ct-fonds"></span></button>
-      <button class="tab" role="tab" data-view="europe">Fonds européens <span class="ct" id="ct-europe"></span></button>
+      <button class="tab" role="tab" data-view="eu">Europe <span class="ct" id="ct-europe">UK · DE · IT · ES</span></button>
       <a class="tab" href="/non-dilutif" style="text-decoration:none">Non-dilutif <span class="ct" style="background:color-mix(in srgb,#b5502e 22%,transparent);color:#d9785a">Aides</span></a>
       <button class="tab" role="tab" data-view="pe">PE Watch <span class="ct" id="ct-pe"></span></button>
       <button class="tab" role="tab" data-view="comps">Comparables</button>
@@ -779,7 +779,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ LEVÉES ============ -->
   <section class="view" id="v-levees" data-view="levees" hidden>
     <div class="view-head"><h1 class="reveal">Levées de fonds</h1><p class="lede reveal">Chaque tour suivi depuis janvier 2024. Les investisseurs sont cliquables, et ceux qui gèrent un fonds en cours de déploiement apparaissent en couleur.</p><div class="head-links reveal"><a class="btn sm" href="/levees">Levées mois par mois →</a><a class="btn sm" href="/startups">Annuaire des startups →</a></div></div>
-    <div class="scope reveal" role="group" aria-label="Périmètre des levées"><button type="button" data-go="levees" aria-pressed="true"><b>France</b><small id="scFr"></small></button><button type="button" data-go="eu" aria-pressed="false"><b>Europe</b><small id="scEu">UK · DE · IT · ES</small></button></div>
     <div class="strip reveal" id="lStrip"></div>
     <div class="panel reveal">
       <div class="filters">
@@ -799,8 +798,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
   <!-- ============ EXITS ============ -->
   <section class="view" id="v-eu" data-view="eu" hidden>
-    <div class="view-head"><h1 class="reveal">Levées de fonds en <em>Europe</em></h1><p class="lede reveal">Royaume-Uni, Allemagne, Italie et Espagne depuis janvier 2024. Cliquez un pays sur la carte pour filtrer, puis une startup pour son aperçu. Montants en euros au taux BCE du jour de l'annonce.</p></div>
-    <div class="scope reveal" role="group" aria-label="Périmètre des levées"><button type="button" data-go="levees" aria-pressed="false"><b>France</b><small id="scFr2"></small></button><button type="button" data-go="eu" aria-pressed="true"><b>Europe</b><small id="scEu2">UK · DE · IT · ES</small></button></div>
+    <div class="view-head"><h1 class="reveal">Levées en <em>Europe</em></h1><p class="lede reveal">Royaume-Uni, Allemagne, Italie et Espagne depuis janvier 2024. Cliquez sur un pays pour filtrer, puis sur une startup pour voir son aperçu. Montants en euros au taux BCE du jour de l'annonce.</p></div>
+    <div class="scope reveal" role="group" aria-label="Europe : levées ou fonds"><button type="button" data-go="eu" aria-pressed="true"><b>Levées</b><small class="scEu">UK · DE · IT · ES</small></button><button type="button" data-go="europe" aria-pressed="false"><b>Fonds VC en déploiement</b><small class="scAf"></small></button></div>
     <div class="xr-top reveal">
       <div class="xr-map panel"><div class="xr-map-h"><span class="eyebrow">Equity levé par pays</span><span class="mono muted" id="xrMapNote"></span></div><svg id="xrMap" role="img" aria-label="Carte des levées par pays"></svg><div class="xr-legend" id="xrLegend"></div></div>
       <div class="xr-cards" id="xrCards"></div>
@@ -881,6 +880,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ FONDS EUROPÉENS ============ -->
   <section class="view" id="v-europe" data-view="europe" hidden>
     <div class="view-head"><h1 class="reveal">Fonds VC <em>européens</em> en déploiement.</h1><p class="lede reveal" id="euLede"></p></div>
+    <div class="scope reveal" role="group" aria-label="Europe : levées ou fonds"><button type="button" data-go="eu" aria-pressed="false"><b>Levées</b><small class="scEu">UK · DE · IT · ES</small></button><button type="button" data-go="europe" aria-pressed="true"><b>Fonds VC en déploiement</b><small class="scAf"></small></button></div>
     <div class="strip reveal" id="euStrip"></div>
     <div class="grid">
       <div class="panel c7 reveal">
