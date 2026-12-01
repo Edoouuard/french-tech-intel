@@ -1,0 +1,34 @@
+name: Synchro Tech.eu Funding Explorer
+
+# Récupère les levées UK et France (CC BY 4.0) et ouvre/met à jour la branche data/techeu.
+on:
+  workflow_dispatch:
+  push:
+    branches: [sources-et-uk]
+    paths: [tools/techeu-sync.js, .github/workflows/techeu-sync.yml]
+  schedule:
+    - cron: "17 5 * * 1" # chaque lundi, avant la mise à jour hebdomadaire
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Télécharger UK et France depuis 2024
+        run: |
+          node tools/techeu-sync.js --country UK --from 2024-01-01
+          node tools/techeu-sync.js --country FR --from 2024-01-01 --exits
+      - name: Publier sur la branche data-techeu
+        run: |
+          git config user.name "techeu-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout -B data-techeu
+          git add -f data/techeu
+          git commit -m "Synchro Tech.eu Funding Explorer $(date -u +%F)" || echo "rien de neuf"
+          git push -f origin data-techeu
