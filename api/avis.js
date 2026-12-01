@@ -21,9 +21,23 @@ async function readBody(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}"); } catch (e) { return {}; }
 }
 
+// Jeton du magasin Blob : BLOB_READ_WRITE_TOKEN par défaut, ou toute variable *_READ_WRITE_TOKEN créée avec
+// un préfixe personnalisé lors de la connexion du magasin au projet (valeur « vercel_blob_rw_… »).
+function blobToken() {
+  if (process.env.BLOB_READ_WRITE_TOKEN) return { name: "BLOB_READ_WRITE_TOKEN", value: process.env.BLOB_READ_WRITE_TOKEN };
+  const k = Object.keys(process.env).find((x) => /READ_WRITE_TOKEN$/.test(x) && /^vercel_blob_rw_/.test(process.env[x] || ""));
+  return k ? { name: k, value: process.env[k] } : null;
+}
+
 module.exports = async (req, res) => {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return json(res, 503, { error: "Stockage des avis non configuré." });
+  const tok = blobToken();
+  // Diagnostic sans secret : /api/avis?diag=1
+  if (req.method === "GET" && /[?&]diag=1/.test(req.url || "")) {
+    return json(res, 200, { stockage: tok ? "ok (" + tok.name + ")" : "absent", mot_de_passe_admin: process.env.AVIS_ADMIN_TOKEN ? "ok" : "absent", environnement: process.env.VERCEL_ENV || "local", acces: ACCESS });
+  }
+  if (!tok) return json(res, 503, { error: "Stockage des avis non configuré" });
   const blob = require("@vercel/blob");
+  const T = { token: tok.value };
 
   if (req.method === "POST") {
     const b = await readBody(req);
@@ -38,8 +52,8 @@ module.exports = async (req, res) => {
       sujet: clean(b.sujet, 60), contact: clean(b.contact, 200), page: clean(b.page, 200),
       style: clean(b.style, 10), langue: clean(req.headers["accept-language"], 40).split(",")[0],
     };
-    try { await blob.put(PREFIX + avis.id + ".json", JSON.stringify(avis), { access: ACCESS, contentType: "application/json", addRandomSuffix: false }); }
-    catch (e) { console.error("[avis]", e.message); return json(res, 500, { error: "L'avis n'a pas pu être enregistré. Réessayez dans un instant." }); }
+    try { await blob.put(PREFIX + avis.id + ".json", JSON.stringify(avis), { ...T, access: ACCESS, contentType: "application/json", addRandomSuffix: false }); }
+    catch (e) { console.error("[avis]", e.message); return json(res, 500, { error: /access|public|private/i.test(e.message) ? "Le magasin Blob n'accepte pas ce mode d'accès (privé/public)" : "L'avis n'a pas pu être enregistré. Réessayez dans un instant" }); }
     return json(res, 200, { ok: true });
   }
 
@@ -50,14 +64,14 @@ module.exports = async (req, res) => {
     const items = [];
     let cursor;
     do {
-      const page = await blob.list({ prefix: PREFIX, cursor, limit: 1000 });
+      const page = await blob.list({ ...T, prefix: PREFIX, cursor, limit: 1000 });
       items.push(...page.blobs); cursor = page.hasMore ? page.cursor : null;
     } while (cursor && items.length < 5000);
     items.sort((a, b) => String(b.pathname).localeCompare(String(a.pathname)));
     const avis = (await Promise.all(items.slice(0, 1000).map(async (it) => {
       try {
         if (ACCESS === "public") return await (await fetch(it.url)).json();
-        const r = await blob.get(it.pathname, { access: "private", useCache: false });
+        const r = await blob.get(it.pathname, { ...T, access: "private", useCache: false });
         return JSON.parse(await new Response(r.stream).text());
       } catch (e) { return null; }
     }))).filter(Boolean);
@@ -69,7 +83,7 @@ module.exports = async (req, res) => {
     if (!sameToken(auth, process.env.AVIS_ADMIN_TOKEN)) return json(res, 401, { error: "Mot de passe incorrect." });
     const id = clean(new URL(req.url, "https://x").searchParams.get("id"), 80);
     if (!/^[0-9a-f-]+$/i.test(id)) return json(res, 400, { error: "id invalide" });
-    try { await blob.del(PREFIX + id + ".json"); } catch (e) { return json(res, 500, { error: e.message }); }
+    try { await blob.del(PREFIX + id + ".json", T); } catch (e) { return json(res, 500, { error: e.message }); }
     return json(res, 200, { ok: true });
   }
 
