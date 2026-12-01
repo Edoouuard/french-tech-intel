@@ -15,6 +15,11 @@ fs.writeFileSync(path.join(root, "assets/public-profiles.js"), "// Généré par
 const fol = JSON.parse(fs.readFileSync(path.join(root, "data/followons.json"), "utf8"));
 fs.writeFileSync(path.join(root, "assets/followons.js"), "// Généré par tools/build.js depuis data/followons.json : ne pas modifier à la main.\nwindow.IFT_FOLLOWONS=" + JSON.stringify(fol) + ";\n");
 
+// Bibliothèque du navigateur : copie exacte des modules partagés avec le serveur MCP (lib/), pour que
+// le site et le MCP normalisent les données de la même façon. Ne jamais modifier assets/insights-lib.js à la main.
+const libPart = (f) => fs.readFileSync(path.join(root, "lib", f), "utf8").replace(/\n+$/, "");
+fs.writeFileSync(path.join(root, "assets/insights-lib.js"), ["insights.js", "funds-core.js", "people-detect.js"].map(libPart).join("\n\n") + "\n");
+
 const data = html.split("\n").filter((l) => /^var [A-Z][A-Z0-9_]*_BASE\s*=/.test(l));
 if (!data.some((l) => l.startsWith("var LD_BASE"))) throw new Error("LD_BASE introuvable dans index.html");
 
