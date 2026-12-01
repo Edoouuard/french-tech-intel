@@ -643,6 +643,56 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .src-row { display: block; margin-top: 6px; font-size: .8rem; color: var(--muted); }
 .src-link { color: var(--signal); text-decoration: none; border-bottom: 1px solid color-mix(in srgb, var(--signal) 35%, transparent); margin-right: 8px; }
 .src-link:hover { border-bottom-color: var(--signal); }
+
+/* ---- Levées : périmètre France / Europe, carte Europe ---- */
+.scope { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg-2); margin: -8px 0 22px; }
+.scope button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; border: 0; background: transparent; padding: 8px 18px 8px 14px; border-radius: 10px; cursor: pointer; color: var(--muted); text-align: left; transition: background .2s, color .2s; }
+.scope button b { font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; color: inherit; }
+.scope button small { font-family: var(--f-mono); font-size: .64rem; letter-spacing: .04em; opacity: .8; }
+.scope button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.scope button:not([aria-pressed="true"]):hover { background: var(--bg-3); color: var(--fg); }
+.xr-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.xr-map { padding: 16px 18px 12px; margin: 0; display: flex; flex-direction: column; }
+.xr-map-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+#xrMap { width: 100%; height: auto; display: block; aspect-ratio: 600 / 520; }
+#xrMap path { stroke: var(--bg-2); stroke-width: .7; vector-effect: non-scaling-stroke; transition: fill .25s, opacity .25s; }
+#xrMap path.off { fill: var(--bg-3); }
+#xrMap path.fr { fill: color-mix(in srgb, var(--fg) 14%, var(--bg-3)); cursor: pointer; }
+#xrMap path.on { cursor: pointer; }
+#xrMap path.on:hover, #xrMap path.fr:hover { opacity: .82; }
+#xrMap path.dim { opacity: .35; }
+#xrMap path.sel { stroke: var(--fg); stroke-width: 1.6; }
+#xrMap text { font-family: var(--f-mono); font-size: 11px; fill: var(--fg); pointer-events: none; paint-order: stroke; stroke: var(--bg-2); stroke-width: 3px; }
+#xrMap text.big { font-family: var(--f-display); font-size: 15px; font-weight: 700; }
+#xrMap text.sm { fill: var(--muted); font-size: 10px; }
+.xr-legend { display: flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: .64rem; color: var(--muted); margin-top: 6px; }
+.xr-legend i { display: block; width: 120px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 18%, var(--bg-3)), var(--accent)); }
+.xr-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-content: start; }
+.xr-card { text-align: left; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg-2); padding: 14px 16px; cursor: pointer; color: var(--fg); font: inherit; display: flex; flex-direction: column; gap: 8px; transition: border-color .2s, transform .2s; min-width: 0; }
+.xr-card:hover { border-color: var(--line-strong); transform: translateY(-1px); }
+.xr-card[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.xr-card .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.xr-card .hd b { font-family: var(--f-display); font-size: 1.15rem; font-weight: 600; }
+.xr-card .hd span { font-family: var(--f-mono); font-size: .66rem; color: var(--muted); }
+.xr-card .big { font-family: var(--f-display); font-size: 1.9rem; font-weight: 600; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.xr-card .big small { font-family: var(--f-body); font-size: .74rem; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.xr-card dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; font-size: .78rem; }
+.xr-card dt { color: var(--muted); }
+.xr-card dd { margin: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xr-card .secs { display: flex; flex-wrap: wrap; gap: 4px; }
+.xr-card .secs span { font-size: .66rem; padding: 2px 7px; border-radius: 99px; background: var(--bg-3); color: var(--muted); }
+.xr-card.fr { background: transparent; border-style: dashed; justify-content: center; }
+@media (max-width: 980px) { .xr-top { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .xr-cards { grid-template-columns: 1fr; } .scope { width: 100%; } .scope button { flex: 1; } }
+[data-style="bento"] .scope { border: 0; border-radius: 99px; padding: 5px; }
+[data-style="bento"] .scope button { border-radius: 99px; padding: 8px 20px; }
+[data-style="bento"] .scope button b { font-weight: 800; letter-spacing: 0; font-size: 1.2rem; }
+[data-style="bento"] .xr-card { border: 0; }
+[data-style="bento"] .xr-card .big { font-weight: 800; letter-spacing: 0; font-size: 2.3rem; }
+[data-style="bento"] .xr-map { border: 0; }
+[data-style="edito"] .scope { border-radius: 0; border-color: var(--fg); padding: 0; gap: 0; }
+[data-style="edito"] .scope button { border-radius: 0; }
+[data-style="edito"] .xr-card, [data-style="edito"] .xr-card .secs span { border-radius: 0; }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -665,7 +715,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
     <nav class="tabs" id="tabs" role="tablist" aria-label="Vues">
       <button class="tab" role="tab" data-view="ov">Vue d'ensemble</button>
       <button class="tab" role="tab" data-view="levees">Levées <span class="ct" id="ct-levees"></span></button>
-      <button class="tab" role="tab" data-view="eu">Levées Europe <span class="ct" id="ct-eu">UK</span></button>
       <button class="tab" role="tab" data-view="exits">Exits &amp; M&amp;A <span class="ct" id="ct-exits"></span></button>
       <button class="tab" role="tab" data-view="fonds">Fonds VC <span class="ct" id="ct-fonds"></span></button>
       <button class="tab" role="tab" data-view="europe">Fonds européens <span class="ct" id="ct-europe"></span></button>
@@ -744,6 +793,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <!-- ============ LEVÉES ============ -->
   <section class="view" id="v-levees" data-view="levees" hidden>
     <div class="view-head"><h1 class="reveal">Levées de fonds</h1><p class="lede reveal">Chaque tour suivi depuis janvier 2024. Les investisseurs sont cliquables, et ceux qui gèrent un fonds en cours de déploiement apparaissent en couleur.</p><div class="head-links reveal"><a class="btn sm" href="/levees">Levées mois par mois →</a><a class="btn sm" href="/startups">Annuaire des startups →</a></div></div>
+    <div class="scope reveal" role="group" aria-label="Périmètre des levées"><button type="button" data-go="levees" aria-pressed="true"><b>France</b><small id="scFr"></small></button><button type="button" data-go="eu" aria-pressed="false"><b>Europe</b><small id="scEu">UK · DE · IT · ES</small></button></div>
     <div class="strip reveal" id="lStrip"></div>
     <div class="panel reveal">
       <div class="filters">
@@ -763,20 +813,28 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 
   <!-- ============ EXITS ============ -->
   <section class="view" id="v-eu" data-view="eu" hidden>
-    <div class="view-head"><h1 class="reveal">Levées en <em>Europe</em></h1><p class="lede reveal">Royaume-Uni, Allemagne, Italie et Espagne depuis janvier 2024. Montants convertis en euros au taux BCE du jour de l'annonce.</p></div>
-    <div class="strip reveal" id="euStrip"></div>
+    <div class="view-head"><h1 class="reveal">Levées de fonds en <em>Europe</em></h1><p class="lede reveal">Royaume-Uni, Allemagne, Italie et Espagne depuis janvier 2024. Cliquez un pays sur la carte pour filtrer, puis une startup pour son aperçu. Montants en euros au taux BCE du jour de l'annonce.</p></div>
+    <div class="scope reveal" role="group" aria-label="Périmètre des levées"><button type="button" data-go="levees" aria-pressed="false"><b>France</b><small id="scFr2"></small></button><button type="button" data-go="eu" aria-pressed="true"><b>Europe</b><small id="scEu2">UK · DE · IT · ES</small></button></div>
+    <div class="xr-top reveal">
+      <div class="xr-map panel"><div class="xr-map-h"><span class="eyebrow">Equity levé par pays</span><span class="mono muted" id="xrMapNote"></span></div><svg id="xrMap" role="img" aria-label="Carte des levées par pays"></svg><div class="xr-legend" id="xrLegend"></div></div>
+      <div class="xr-cards" id="xrCards"></div>
+    </div>
+    <div class="strip reveal" id="xrStrip"></div>
     <div class="panel reveal">
       <div class="filters">
-        <div class="field grow"><label for="euQ">Recherche</label><input class="input" id="euQ" placeholder="Startup, investisseur, ville, secteur…"></div>
-        <div class="field"><label for="euC">Pays</label><select class="input" id="euC"></select></div>
-        <div class="field"><label for="euSt">Stade</label><select class="input" id="euSt"></select></div>
-        <div class="field"><label for="euY">Période</label><select class="input" id="euY"><option value="">Depuis 2024</option><option value="12m">12 derniers mois</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
-        <div class="field"><label for="euMin">Montant</label><select class="input" id="euMin"><option value="">Tous</option><option value="0-1">&lt; 1 M€</option><option value="1-5">1–5 M€</option><option value="5-20">5–20 M€</option><option value="20-100">20–100 M€</option><option value="100-1e9">&gt; 100 M€</option></select></div>
-        <div class="field"><label for="euSort">Tri</label><select class="input" id="euSort"><option value="d">Plus récentes</option><option value="amt">Montant ↓</option></select></div>
+        <div class="field grow"><label for="xrQ">Recherche</label><input class="input" id="xrQ" placeholder="Startup, investisseur, ville…"></div>
+        <div class="field"><label for="xrC">Pays</label><select class="input" id="xrC"></select></div>
+        <div class="field"><label for="xrSec">Secteur</label><select class="input" id="xrSec"></select></div>
+        <div class="field"><label for="xrSt">Stade</label><select class="input" id="xrSt"></select></div>
+        <div class="field"><label for="xrY">Période</label><select class="input" id="xrY"><option value="">Depuis 2024</option><option value="12m">12 derniers mois</option><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></div>
+        <div class="field"><label for="xrMin">Montant</label><select class="input" id="xrMin"><option value="">Tous</option><option value="0-1">&lt; 1 M€</option><option value="1-5">1–5 M€</option><option value="5-20">5–20 M€</option><option value="20-100">20–100 M€</option><option value="100-1e9">&gt; 100 M€</option></select></div>
+        <div class="field"><label for="xrSort">Tri</label><select class="input" id="xrSort"><option value="d">Plus récentes</option><option value="amt">Montant ↓</option></select></div>
+        <label class="toggle" for="xrEq"><input type="checkbox" id="xrEq" checked> Equity seulement (hors dette et subventions)</label>
       </div>
-      <div class="table" id="euTable"><div class="empty">Chargement des levées…</div></div>
-      <div class="pager" id="euPager"></div>
-      <p class="muted" style="margin-top:14px;font-size:.62rem;opacity:.55"><span id="euFetched"></span> Données <a href="https://funding.tech.eu" target="_blank" rel="noopener nofollow" style="color:inherit">Tech.eu</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener nofollow" style="color:inherit">CC BY 4.0</a>.</p>
+      <div class="tablebar"><span class="mono muted" id="xrCount"></span><button class="linkbtn" type="button" id="xrReset">Réinitialiser</button></div>
+      <div class="table" id="xrTable"><div class="empty">Chargement des levées…</div></div>
+      <div class="pager" id="xrPager"></div>
+      <p class="muted" style="margin-top:14px;font-size:.62rem;opacity:.55"><span id="xrFetched"></span> Données <a href="https://funding.tech.eu" target="_blank" rel="noopener nofollow" style="color:inherit">Tech.eu</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.fr" target="_blank" rel="noopener nofollow" style="color:inherit">CC BY 4.0</a>.</p>
     </div>
   </section>
   <section class="view" id="v-exits" data-view="exits" hidden>
@@ -1006,6 +1064,7 @@ var PE_BASE=[{"cible":"Sebia","fonds":"Astorg, Montagu PE","type":"LBO","secteur
 <script src="assets/vehicles.js"></script>
 <script src="assets/public-profiles.js"></script>
 <script src="assets/followons.js"></script>
+<script src="assets/europe-map.js"></script>
 <script src="assets/logos.js"></script>
 <script src="assets/app.js"></script>
 

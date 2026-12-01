@@ -11,7 +11,7 @@ const dir = process.argv[2];
 const countries = process.argv.slice(3).length ? process.argv.slice(3) : ["UK", "Germany", "Italy", "Spain"];
 if (!dir) { console.error("usage : node tools/techeu-europe.js <dossier> [pays…]"); process.exit(1); }
 
-const STAGE = { "Pre-seed": "Pre-seed", "Pre-Seed": "Pre-seed", "Growth/Late": "Growth", "Early VC": "Seed", Crowdfunding: "Crowdfunding", Seed: "Seed", "Series A": "Série A", "Series B": "Série B", "Series C": "Série C", "Series D+": "Série D+", Growth: "Growth", Debt: "Dette", Grant: "Subvention", Other: "Autre" };
+const STAGE = { "Pre-seed": "Pre-seed", "Pre-Seed": "Pre-seed", "Growth/Late": "Growth", "Early VC": "Seed", Crowdfunding: "Crowdfunding", Seed: "Seed", "Series A": "Série A", "Series B": "Série B", "Series C": "Série C", "Series D+": "Série D+", Growth: "Growth", Debt: "Dette", Grant: "Subvention", Other: "Non précisé" };
 const rows = [];
 let fetchedAt = null;
 for (const c of countries) {

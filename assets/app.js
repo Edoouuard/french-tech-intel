@@ -192,8 +192,9 @@ const VIEWS = ["ov", "levees", "eu", "exits", "fonds", "europe", "pe", "comps", 
 const built = new Set();
 const BUILDERS = {};
 let current = null;
+const TAB_OF = { eu: "levees" };
 function moveInk() {
-  const t = $(`.tab[data-view="${current}"]`), ink = $("#tabInk");
+  const t = $(`.tab[data-view="${TAB_OF[current] || current}"]`), ink = $("#tabInk");
   if (!t) return;
   ink.style.left = t.offsetLeft + 12 + "px"; ink.style.width = t.offsetWidth - 24 + "px";
 }
@@ -201,13 +202,13 @@ function go(view, opts = {}) {
   if (!VIEWS.includes(view)) view = "ov";
   if (view === current && !opts.force) return;
   current = view;
-  $$(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === view));
+  $$(".tab").forEach((t) => t.setAttribute("aria-selected", t.dataset.view === (TAB_OF[view] || view)));
   $$(".view").forEach((v) => (v.hidden = v.dataset.view !== view));
   if (!built.has(view)) { BUILDERS[view](); built.add(view); }
   if (opts.after) opts.after();
   if (view === "europe" && built.has("europe")) { layoutEuMap(); startEuMap(); }
   moveInk();
-  const t = $(`.tab[data-view="${view}"]`), bar = $("#tabs");
+  const t = $(`.tab[data-view="${TAB_OF[view] || view}"]`), bar = $("#tabs");
   if (t && (t.offsetLeft < bar.scrollLeft || t.offsetLeft + t.offsetWidth > bar.scrollLeft + bar.clientWidth)) bar.scrollTo({ left: t.offsetLeft - 24, behavior: "smooth" });
   if (!opts.silent) { try { history.replaceState(null, "", "/" + (view === "fonds" ? fondsHash(true) : "#" + view)); } catch (e) { /* hôte sans historique */ } window.scrollTo({ top: 0, behavior: "instant" }); reveal($("#v-" + view)); }
 }
@@ -665,48 +666,143 @@ function renderAcq() {
   pager($("#aPager"), r.length, A.page, A.per, (p) => { A.page = p; renderAcq(); });
 }
 
-/* ================= LEVÉES EUROPE (hors France) ================= */
-const EUR = { page: 1, per: 30, rows: [] };
+/* ================= LEVÉES EUROPE (hors France), sous-vue de l'onglet Levées ================= */
+const EUR = { page: 1, per: 30, rows: [], loaded: null };
 const EU_COUNTRY = { UK: "Royaume-Uni", France: "France", Germany: "Allemagne", Italy: "Italie", Spain: "Espagne", Netherlands: "Pays-Bas", Sweden: "Suède" };
+const EU_FLAG = { UK: "GB", Germany: "DE", Italy: "IT", Spain: "ES" };
+const xrKey = (d) => d.country + "|" + d.company;
+const xrIsEq = (r) => r.stage !== "Dette" && r.stage !== "Subvention";
+function xrLoad() {
+  if (!EUR.loaded) EUR.loaded = fetch("/data/europe-rounds.json", { cache: "force-cache" }).then((r) => r.json()).then((data) => {
+    EUR.meta = data.meta;
+    EUR.rows = data.rows.map((r) => ({ date: r[0], company: r[1], city: r[2], country: r[3], stage: r[4], amount_eur_m: r[5], sectors: r[6] ? r[6].split(", ") : [], investors: r[7] ? r[7].split(" | ") : [] }));
+    EUR.byKey = new Map();
+    EUR.rows.forEach((d) => { const k = xrKey(d); if (!EUR.byKey.has(k)) EUR.byKey.set(k, []); EUR.byKey.get(k).push(d); });
+    return EUR;
+  });
+  return EUR.loaded;
+}
 BUILDERS.eu = async () => {
-  let data;
-  try { data = await (await fetch("/data/europe-rounds.json", { cache: "force-cache" })).json(); }
-  catch (e) { $("#euTable").innerHTML = `<div class="empty">Impossible de charger les levées européennes. Réessayez dans un instant.</div>`; return; }
-  EUR.rows = data.rows.map((r) => ({ date: r[0], company: r[1], city: r[2], country: r[3], stage: r[4], amount_eur_m: r[5], sectors: r[6], investors: r[7] ? r[7].split(" | ") : [] }));
-  const countries = [...new Set(EUR.rows.map((r) => r.country))];
-  $("#euC").innerHTML = (countries.length > 1 ? `<option value="">Tous les pays</option>` : "") + countries.map((c) => `<option value="${esc(c)}">${esc(EU_COUNTRY[c] || c)}</option>`).join("");
-  const stages = ["Pre-seed", "Seed", "Série A", "Série B", "Série C", "Série D+", "Growth", "Dette", "Subvention", "Autre"].filter((s) => EUR.rows.some((r) => r.stage === s));
-  $("#euSt").innerHTML = opt(stages, "Tous les stades");
-  const eq = (r) => r.stage !== "Dette" && r.stage !== "Subvention";
-  const y12 = EUR.rows.filter((r) => r.date >= SINCE12), withM = y12.filter((r) => r.amount_eur_m && eq(r));
-  const top = withM.slice().sort((a, b) => b.amount_eur_m - a.amount_eur_m)[0];
-  $("#euStrip").innerHTML = [[nf.format(EUR.rows.length), `levées suivies depuis 2024 · ${nf.format(y12.length)} sur 12 mois`], [fmtAmt(withM.reduce((s, r) => s + r.amount_eur_m, 0)), "levés en equity sur 12 mois (hors dette)"], [fmtAmt(median(withM.map((r) => r.amount_eur_m))), "ticket médian (12 mois)"], [esc(top ? top.company : "—"), top ? `plus gros tour · ${fmtAmt(top.amount_eur_m)}` : "plus gros tour"]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
-  $("#euFetched").textContent = data.meta.fetchedAt ? `Synchronisé le ${new Date(data.meta.fetchedAt).toLocaleDateString("fr-FR")}.` : "";
-  ["#euQ", "#euC", "#euSt", "#euY", "#euMin", "#euSort"].forEach((sel) => $(sel).addEventListener(sel === "#euQ" ? "input" : "change", () => { EUR.page = 1; renderEu(); }));
-  renderEu();
+  try { await xrLoad(); }
+  catch (e) { $("#xrTable").innerHTML = `<div class="empty">Impossible de charger les levées européennes. Réessayez dans un instant.</div>`; return; }
+  const countries = [...new Set(EUR.rows.map((r) => r.country))].sort((a, b) => EUR.rows.filter((r) => r.country === b).length - EUR.rows.filter((r) => r.country === a).length);
+  EUR.countries = countries;
+  $("#xrC").innerHTML = `<option value="">Tous les pays</option>` + countries.map((c) => `<option value="${esc(c)}">${esc(EU_COUNTRY[c] || c)}</option>`).join("");
+  const secCount = new Map(); EUR.rows.forEach((r) => r.sectors.forEach((s) => secCount.set(s, (secCount.get(s) || 0) + 1)));
+  $("#xrSec").innerHTML = opt([...secCount].sort((a, b) => b[1] - a[1]).map((x) => x[0]), "Tous les secteurs");
+  $("#xrSt").innerHTML = opt(["Pre-seed", "Seed", "Série A", "Série B", "Série C", "Série D+", "Growth", "Crowdfunding", "Dette", "Subvention", "Non précisé"].filter((s) => EUR.rows.some((r) => r.stage === s)), "Tous les stades");
+  $("#xrFetched").textContent = EUR.meta.fetchedAt ? `Synchronisé le ${new Date(EUR.meta.fetchedAt).toLocaleDateString("fr-FR")}.` : "";
+  $("#scEu").textContent = $("#scEu2").textContent = `${nf.format(EUR.rows.length)} levées · UK · DE · IT · ES`;
+  ["#xrQ", "#xrC", "#xrSec", "#xrSt", "#xrY", "#xrMin", "#xrSort", "#xrEq"].forEach((sel) => $(sel).addEventListener(sel === "#xrQ" ? "input" : "change", () => { EUR.page = 1; xrRender(); }));
+  $("#xrReset").addEventListener("click", () => { ["#xrQ", "#xrC", "#xrSec", "#xrSt", "#xrY", "#xrMin"].forEach((s) => ($(s).value = "")); $("#xrSort").value = "d"; $("#xrEq").checked = true; EUR.page = 1; xrRender(); });
+  $("#xrCards").addEventListener("click", (ev) => { const b = ev.target.closest("[data-xc]"); if (!b) return; if (b.dataset.xc === "France") { go("levees"); return; } xrSetCountry(b.dataset.xc); });
+  xrDrawMap();
+  xrRender();
 };
-function renderEu() {
-  const q = norm($("#euQ").value), c = $("#euC").value, st = $("#euSt").value, yr = $("#euY").value, mn = $("#euMin").value;
+function xrSetCountry(c) { $("#xrC").value = $("#xrC").value === c ? "" : c; EUR.page = 1; xrRender(); }
+// Filtres communs à la carte, aux cartes pays et au tableau (le pays mis à part).
+function xrFiltered(withCountry) {
+  const q = norm($("#xrQ").value), c = $("#xrC").value, sec = $("#xrSec").value, st = $("#xrSt").value, yr = $("#xrY").value, mn = $("#xrMin").value, eq = $("#xrEq").checked;
   const [lo, hi] = mn ? mn.split("-").map(Number) : [null, null];
-  let r = EUR.rows.filter((d) => (!c || d.country === c) && (!st || d.stage === st) && inPeriod(d.date, yr) &&
+  return EUR.rows.filter((d) => (!withCountry || !c || d.country === c) && (!eq || xrIsEq(d)) && (!sec || d.sectors.includes(sec)) && (!st || d.stage === st) && inPeriod(d.date, yr) &&
     (!mn || (d.amount_eur_m != null && d.amount_eur_m >= lo && d.amount_eur_m < hi)) &&
-    (!q || norm([d.company, d.city, d.sectors, d.investors.join(" ")].join(" ")).includes(q)));
-  if ($("#euSort").value === "amt") r = r.slice().sort((a, b) => (b.amount_eur_m || 0) - (a.amount_eur_m || 0));
+    (!q || norm([d.company, d.city, d.sectors.join(" "), d.investors.join(" ")].join(" ")).includes(q)));
+}
+function xrStats(rows) {
+  const withM = rows.filter((r) => r.amount_eur_m);
+  const tot = withM.reduce((s, r) => s + r.amount_eur_m, 0);
+  const top = withM.slice().sort((a, b) => b.amount_eur_m - a.amount_eur_m)[0];
+  const secs = new Map(); rows.forEach((r) => r.sectors.forEach((s) => secs.set(s, (secs.get(s) || 0) + 1)));
+  const invs = new Map(); rows.forEach((r) => r.investors.forEach((i) => { if (!isGeneric(i)) invs.set(i, (invs.get(i) || 0) + 1); }));
+  const cities = new Map(); rows.forEach((r) => r.city && cities.set(r.city, (cities.get(r.city) || 0) + 1));
+  const by = (m) => [...m].sort((a, b) => b[1] - a[1]);
+  return { n: rows.length, tot, med: median(withM.map((r) => r.amount_eur_m)), top, secs: by(secs), invs: by(invs), cities: by(cities) };
+}
+function xrDrawMap() {
+  const M = window.IFT_EUMAP, svg = $("#xrMap");
+  if (!M) { $(".xr-map").hidden = true; return; }
+  svg.setAttribute("viewBox", `0 0 ${M.w} ${M.h}`);
+  svg.innerHTML = Object.entries(M.paths).map(([k, d]) => `<path data-c="${esc(k)}" d="${d}"></path>`).join("") + `<g id="xrLabels"></g>`;
+  svg.addEventListener("click", (ev) => { const p = ev.target.closest("path"); if (!p) return; const c = p.dataset.c; if (c === "France") go("levees"); else if (EUR.countries.includes(c)) xrSetCountry(c); });
+  svg.addEventListener("mousemove", (ev) => {
+    const p = ev.target.closest("path"); if (!p) { hideTip(); return; }
+    const c = p.dataset.c;
+    if (c === "France") showTip(`<b>France</b><small>Voir les levées françaises →</small>`, ev.clientX, ev.clientY);
+    else if (EUR.countries.includes(c)) { const s = EUR.mapStats[c]; showTip(`<b>${esc(EU_COUNTRY[c] || c)}</b><small>${nf.format(s.n)} levées · ${fmtAmt(s.tot)} · clic pour filtrer</small>`, ev.clientX, ev.clientY); }
+    else hideTip();
+  });
+  svg.addEventListener("mouseleave", hideTip);
+}
+function xrRenderMap() {
+  const base = xrFiltered(false), sel = $("#xrC").value, M = window.IFT_EUMAP;
+  EUR.mapStats = Object.fromEntries(EUR.countries.map((c) => [c, xrStats(base.filter((r) => r.country === c))]));
+  const max = Math.max(1, ...Object.values(EUR.mapStats).map((s) => s.tot));
+  if (M) {
+    $$("#xrMap path").forEach((p) => {
+      const c = p.dataset.c, s = EUR.mapStats[c];
+      p.classList.remove("on", "off", "fr", "dim", "sel");
+      if (c === "France") { p.classList.add("fr"); p.style.fill = ""; }
+      else if (s) { p.classList.add("on"); p.style.fill = `color-mix(in srgb, var(--accent) ${Math.round(18 + 82 * Math.sqrt(s.tot / max))}%, var(--bg-3))`; if (sel) p.classList.add(c === sel ? "sel" : "dim"); }
+      else { p.classList.add("off"); p.style.fill = ""; }
+    });
+    $("#xrLabels").innerHTML = [...EUR.countries, "France"].map((c) => {
+      const [x, y] = M.centers[c] || []; if (x == null) return "";
+      if (c === "France") return `<text x="${x}" y="${y}" text-anchor="middle" class="sm">France →</text>`;
+      const s = EUR.mapStats[c];
+      return `<text x="${x}" y="${y - 4}" text-anchor="middle" class="big">${fmtAmt(s.tot)}</text><text x="${x}" y="${y + 11}" text-anchor="middle">${nf.format(s.n)} levées</text>`;
+    }).join("");
+    $("#xrMapNote").textContent = $("#xrY").selectedOptions[0].textContent.toLowerCase();
+    $("#xrLegend").innerHTML = `<span>moins</span><i></i><span>plus d'equity levé</span>`;
+  }
+  const frN = D.length;
+  $("#xrCards").innerHTML = EUR.countries.map((c) => {
+    const s = EUR.mapStats[c];
+    return `<button type="button" class="xr-card" data-xc="${esc(c)}" aria-pressed="${c === sel}"><div class="hd"><b>${esc(EU_COUNTRY[c] || c)}</b><span>${EU_FLAG[c] || ""}</span></div>
+      <div class="big">${fmtAmt(s.tot)}<small>${nf.format(s.n)} levées</small></div>
+      <dl><dt>Ticket médian</dt><dd>${fmtAmt(s.med)}</dd><dt>Plus gros tour</dt><dd title="${esc(s.top ? s.top.company : "")}">${s.top ? esc(s.top.company) + " · " + fmtAmt(s.top.amount_eur_m) : "—"}</dd><dt>1ʳᵉ ville</dt><dd>${s.cities[0] ? esc(s.cities[0][0]) : "—"}</dd><dt>Investisseur n° 1</dt><dd title="${esc(s.invs[0] ? s.invs[0][0] : "")}">${s.invs[0] ? esc(s.invs[0][0]) + " (" + s.invs[0][1] + ")" : "—"}</dd></dl>
+      <div class="secs">${s.secs.slice(0, 3).map((x) => `<span>${esc(x[0])}</span>`).join("")}</div></button>`;
+  }).join("") + (EUR.countries.length % 2 ? `<button type="button" class="xr-card fr" data-xc="France"><div class="hd"><b>France</b><span>FR</span></div><div class="big">${nf.format(frN)}<small>levées suivies, sources presse</small></div><span class="mono muted">Voir l'onglet France →</span></button>` : "");
+}
+function xrRender() {
+  xrRenderMap();
+  let r = xrFiltered(true);
+  if ($("#xrSort").value === "amt") r = r.slice().sort((a, b) => (b.amount_eur_m || 0) - (a.amount_eur_m || 0));
+  const s = xrStats(r);
+  $("#xrStrip").innerHTML = [[nf.format(s.n), "levées pour ces filtres"], [fmtAmt(s.tot), "montant cumulé"], [fmtAmt(s.med), "ticket médian"], [esc(s.top ? s.top.company : "—"), s.top ? `plus gros tour · ${fmtAmt(s.top.amount_eur_m)}` : "plus gros tour"]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
+  $("#xrCount").textContent = `${nf.format(r.length)} levée${r.length > 1 ? "s" : ""}`;
   const page = r.slice((EUR.page - 1) * EUR.per, EUR.page * EUR.per);
-  $("#euTable").innerHTML = `<div class="tr head t-deals"><span>Date</span><span>Startup</span><span>Stade</span><span class="r">Montant</span><span>Secteur</span><span>Investisseurs</span></div>` +
-    (page.map((d) => `<div class="tr row t-deals" style="cursor:default"><span class="dt">${fmtMonth(d.date.slice(0, 7))}</span><span class="nm">${esc(d.company)}<small>${esc([d.city, EU_COUNTRY[d.country] || d.country].filter(Boolean).join(", "))}</small></span><span>${stagePill(d.stage)}</span><span class="r amt">${fmtAmt(d.amount_eur_m)}</span><span class="muted" style="font-size:.84rem">${esc(d.sectors)}</span><span class="inv">${esc(d.investors.join(", ")) || "Investisseurs non communiqués"}</span></div>`).join("") || `<div class="empty">Aucune levée pour ces filtres.</div>`);
-  pager($("#euPager"), r.length, EUR.page, EUR.per, (p) => { EUR.page = p; renderEu(); });
+  $("#xrTable").innerHTML = `<div class="tr head t-deals"><span>Date</span><span>Startup</span><span>Stade</span><span class="r">Montant</span><span>Secteur</span><span>Investisseurs</span></div>` +
+    (page.map((d) => `<div class="tr row t-deals" data-eus="${esc(xrKey(d))}"><span class="dt">${fmtMonth(d.date.slice(0, 7))}</span><span class="nm">${esc(d.company)}<small>${esc([d.city, EU_COUNTRY[d.country] || d.country].filter(Boolean).join(", "))}</small></span><span>${stagePill(d.stage)}</span><span class="r amt">${fmtAmt(d.amount_eur_m)}</span><span class="muted" style="font-size:.84rem">${esc(d.sectors.join(", "))}</span><span class="inv">${esc(d.investors.join(", ")) || "Investisseurs non communiqués"}</span></div>`).join("") || `<div class="empty">Aucune levée pour ces filtres.</div>`);
+  pager($("#xrPager"), r.length, EUR.page, EUR.per, (p) => { EUR.page = p; xrRender(); $("#xrTable").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); });
+}
+// Aperçu d'une startup européenne : ses tours dans la base, ses investisseurs, des levées comparables.
+function xrStartupDetail(key) {
+  const rows = (EUR.byKey && EUR.byKey.get(key)) || [];
+  if (!rows.length) return null;
+  const tl = rows.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const last = tl[tl.length - 1], d0 = tl[0];
+  const tot = tl.filter(xrIsEq).reduce((s, r) => s + (r.amount_eur_m || 0), 0);
+  const invs = [...new Set(tl.flatMap((r) => r.investors))];
+  const secs = [...new Set(tl.flatMap((r) => r.sectors))];
+  const peers = EUR.rows.filter((r) => r.country === d0.country && r.company !== d0.company && xrIsEq(r) && r.stage === last.stage && r.sectors.some((s) => secs.includes(s))).slice(0, 6);
+  const coinv = new Map(); EUR.rows.forEach((r) => { if (r.company !== d0.company && r.investors.some((i) => invs.includes(i) && !isGeneric(i))) coinv.set(xrKey(r), r); });
+  return `<div><div class="d-title"><span class="av">${esc(initials(d0.company))}</span><div><h2>${esc(d0.company)}</h2><div class="d-tags"><span class="pill">${esc([d0.city, EU_COUNTRY[d0.country] || d0.country].filter(Boolean).join(", "))}</span>${secs.slice(0, 3).map((s) => `<span class="pill">${esc(s)}</span>`).join("")}${stagePill(last.stage)}</div></div></div></div>
+    ${facts4([[fmtAmt(tot || null), "levés en equity (suivis)"], [tl.length, tl.length > 1 ? "tours suivis" : "tour suivi"], [fmtMonth(last.date.slice(0, 7)), "dernier tour"], [invs.filter((i) => !isGeneric(i)).length, "investisseurs"]])}
+    ${sec("Historique", `<div class="timeline">${tl.map((r) => `<div class="tl"><div class="h">${fmtMonth(r.date.slice(0, 7))} · ${esc(r.stage || "Tour")}<span>${fmtAmt(r.amount_eur_m)}</span></div><p>${esc(r.investors.join(", ")) || "Investisseurs non communiqués"}</p></div>`).join("")}</div>`)}
+    ${peers.length ? sec(`Tours comparables (${esc(last.stage || "")}, ${esc(EU_COUNTRY[d0.country] || d0.country)})`, `<div class="lrows">${peers.map((r) => `<div class="lrow" data-eus="${esc(xrKey(r))}"><span class="dt">${fmtMonth(r.date.slice(0, 7))}</span><span class="co">${esc(r.company)}</span><span class="v">${fmtAmt(r.amount_eur_m)}</span><span class="sub">${esc(r.sectors.join(", "))}</span></div>`).join("")}</div>`) : ""}
+    ${coinv.size ? sec("Autres startups de ses investisseurs", `<div class="chips">${[...coinv.values()].slice(0, 10).map((r) => `<button class="chip" type="button" data-eus="${esc(xrKey(r))}">${esc(r.company)}</button>`).join("")}</div>`) : ""}
+    <p class="mono muted">Levées européennes · Insights French Tech.</p>`;
 }
 
 /* ================= FICHES ================= */
 const stack = [];
 function openDetail(ref, push = true) {
-  const html = ref.t === "fund" ? fundDetail(ref.id) : ref.t === "ent" ? entDetail(ref.id) : ref.t === "startup" ? startupDetail(ref.id) : ref.t === "op" ? opDetail(ref.id) : ref.t === "buyer" ? buyerDetail(ref.id) : ref.t === "pe" ? peDetail(ref.id) : null;
+  const html = ref.t === "eus" ? xrStartupDetail(ref.id) : ref.t === "fund" ? fundDetail(ref.id) : ref.t === "ent" ? entDetail(ref.id) : ref.t === "startup" ? startupDetail(ref.id) : ref.t === "op" ? opDetail(ref.id) : ref.t === "buyer" ? buyerDetail(ref.id) : ref.t === "pe" ? peDetail(ref.id) : null;
   if (!html) return;
   const wasOpen = $("#drawer").classList.contains("on");
   if (push) stack.push(ref);
   $("#dBack").disabled = stack.length < 2;
-  $("#dCrumb").textContent = { fund: "Fonds européen", ent: "Fonds", startup: "Startup", op: "Opération", buyer: "Acquéreur", pe: "PE Watch" }[ref.t] + " · " + (ref.label || ref.id);
+  $("#dCrumb").textContent = { eus: "Startup européenne", fund: "Fonds européen", ent: "Fonds", startup: "Startup", op: "Opération", buyer: "Acquéreur", pe: "PE Watch" }[ref.t] + " · " + (ref.label || ref.id);
   $("#dBody").innerHTML = html;
   $("#dBody").scrollTop = 0;
   $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false");
@@ -1185,12 +1281,13 @@ document.addEventListener("click", (ev) => {
   if (cp) { const c = JSON.parse(cp.dataset.comps); closeDetail(true); go("comps", { after: () => { $("#cSec").value = c.sec || ""; $("#cStage").value = c.st || ""; $("#cYear").value = ""; $("#cMine").value = c.amt; renderComps(); } }); return; }
   const fd = ev.target.closest("[data-fund]");
   if (fd && !fd.closest(".pal")) { ev.stopPropagation(); const f = AF.find((x) => String(x.id) === fd.dataset.fund); openDetail({ t: "fund", id: fd.dataset.fund, label: f ? f.name : "" }); return; }
-  const t = ev.target.closest("[data-ent],[data-startup],[data-op],[data-buyer],[data-go]");
+  const t = ev.target.closest("[data-ent],[data-startup],[data-op],[data-buyer],[data-go],[data-eus]");
   if (!t) return;
   if (t.closest(".pal")) return;
   if (t.dataset.go) { go(t.dataset.go); return; }
   ev.stopPropagation();
   if (t.dataset.ent) openDetail({ t: "ent", id: t.dataset.ent, label: (ENT.get(t.dataset.ent) || {}).name || t.textContent.trim() });
+  else if (t.dataset.eus) openDetail({ t: "eus", id: t.dataset.eus, label: t.dataset.eus.split("|")[1] });
   else if (t.dataset.startup) openDetail({ t: "startup", id: t.dataset.startup });
   else if (t.dataset.op) { const o = OPS.find((x) => x.id === t.dataset.op); openDetail({ t: "op", id: t.dataset.op, label: o ? o.target : "" }); }
   else if (t.dataset.buyer) openDetail({ t: "buyer", id: t.dataset.buyer, label: (BUY.get(t.dataset.buyer) || {}).name });
@@ -1238,6 +1335,7 @@ document.addEventListener("keydown", (e) => {
 $("#liveInfo").textContent = `Mis à jour lundi ${fmtShort(LAST_UPDATE.date)} · 8 h`;
 $("#liveInfo").title = `Prochaine mise à jour : ${fmtLong(LAST_UPDATE.next)} à 8 h`;
 $("#ct-levees").textContent = nf.format(D.length);
+$("#scFr").textContent = $("#scFr2").textContent = `${nf.format(D.length)} levées · sources presse`;
 $("#ct-exits").textContent = OPS.length;
 $("#ct-fonds").textContent = FUNDS_ENTS.length;
 $("#ct-pe").textContent = PE.length;
@@ -1245,9 +1343,11 @@ $("#ct-acq").textContent = BUYERS.length;
 $("#ct-europe").textContent = AF.length;
 const fondsQs = location.hash.match(/^#fonds\?(.*)$/);
 const start = fondsQs ? "fonds" : decodeURIComponent(location.hash.replace("#", ""));
-const deep = start.match(/^(fund|ent|startup|op|buyer|pe):(.+)$/);
-go(VIEWS.includes(start) ? start : "ov", { silent: true, after: fondsQs ? () => applyFondsParams(fondsQs[1]) : null });
-if (deep) Promise.race([pidxReady, new Promise((r) => setTimeout(r, 1500))]).then(() => setTimeout(() => { try { history.replaceState(null, "", "/#" + (VIEWS.includes(start) ? start : "ov")); } catch (e) { /* hôte sans historique */ } openDetail({ t: deep[1], id: deep[1] === "pe" ? +deep[2] : deep[2] }); }, 400));
+const deep = start.match(/^(fund|ent|startup|op|buyer|pe|eus):(.+)$/);
+// Lien partagé vers l'aperçu d'une startup européenne : ouvrir la vue Europe, attendre ses données.
+if (deep && deep[1] === "eus") { xrLoad().then(() => setTimeout(() => openDetail({ t: "eus", id: deep[2], label: deep[2].split("|")[1] }), 300)).catch(() => {}); }
+go(VIEWS.includes(start) ? start : deep && deep[1] === "eus" ? "eu" : "ov", { silent: true, after: fondsQs ? () => applyFondsParams(fondsQs[1]) : null });
+if (deep && deep[1] !== "eus") Promise.race([pidxReady, new Promise((r) => setTimeout(r, 1500))]).then(() => setTimeout(() => { try { history.replaceState(null, "", "/#" + (VIEWS.includes(start) ? start : "ov")); } catch (e) { /* hôte sans historique */ } openDetail({ t: deep[1], id: deep[1] === "pe" ? +deep[2] : deep[2] }); }, 400));
 requestAnimationFrame(moveInk);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInk);
 if (hasGsap) {
