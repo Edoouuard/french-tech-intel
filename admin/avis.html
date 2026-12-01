@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Avis des visiteurs · Back-office Insights</title>
+<style>
+  :root { --bg: #F4F2EC; --card: #fff; --fg: #15140F; --muted: #6B675C; --line: rgba(21,20,15,.12); --accent: #C8341C; --ok: #1E7A4E; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121210; --card: #1B1A17; --fg: #F2EFE6; --muted: #A29D90; --line: rgba(242,239,230,.12); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; letter-spacing: -.02em; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  form.login { display: flex; gap: 8px; max-width: 460px; margin-top: 20px; }
+  input, select, button { font: inherit; }
+  input[type=password], input[type=search], select { flex: 1; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); }
+  button { padding: 9px 14px; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); cursor: pointer; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
+  .kpis b { display: block; font-size: 1.7rem; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .list { display: grid; gap: 10px; }
+  .avis { display: grid; grid-template-columns: 120px 1fr auto; gap: 6px 16px; align-items: start; }
+  .avis .stars { color: var(--accent); letter-spacing: 2px; }
+  .avis p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .avis .meta { font-size: .78rem; color: var(--muted); }
+  .tag { display: inline-block; font-size: .72rem; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); margin-right: 4px; }
+  .err { color: var(--accent); margin-top: 10px; }
+  @media (max-width: 640px) { .kpis { grid-template-columns: repeat(2, 1fr); } .avis { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Avis des visiteurs</h1>
+  <p class="muted">Back-office d'Insights French Tech. Les avis sont envoyés depuis la fenêtre « Votre avis » du site.</p>
+  <form class="login" id="login"><input type="password" id="pw" placeholder="Mot de passe (AVIS_ADMIN_TOKEN)" autocomplete="current-password" required><button>Ouvrir</button></form>
+  <div class="err" id="err"></div>
+  <div id="app" hidden>
+    <div class="kpis">
+      <div class="card"><b id="kN">0</b><span class="muted">avis</span></div>
+      <div class="card"><b id="kAvg">—</b><span class="muted">note moyenne</span></div>
+      <div class="card"><b id="k7">0</b><span class="muted">sur 7 jours</span></div>
+      <div class="card"><b id="kC">0</b><span class="muted">avec un contact</span></div>
+    </div>
+    <div class="bar">
+      <input type="search" id="q" placeholder="Rechercher dans les avis…">
+      <select id="fNote"><option value="">Toutes les notes</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option><option value="0">Sans note</option></select>
+      <select id="fSujet"><option value="">Tous les sujets</option></select>
+      <button class="ghost" type="button" id="csv">Exporter en CSV</button>
+      <button class="ghost" type="button" id="reload">Actualiser</button>
+      <button class="ghost" type="button" id="logout">Se déconnecter</button>
+    </div>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let token = sessionStorage.getItem("avis-token") || "", ALL = [];
+async function load() {
+  $("#err").textContent = "";
+  const r = await fetch("/api/avis", { headers: { Authorization: "Bearer " + token } });
+  const d = await r.json().catch(() => ({ error: "Réponse illisible" }));
+  if (!r.ok) { $("#err").textContent = d.error || "Erreur " + r.status; $("#app").hidden = true; $("#login").hidden = false; if (r.status === 401) sessionStorage.removeItem("avis-token"); return; }
+  sessionStorage.setItem("avis-token", token);
+  ALL = d.avis; $("#login").hidden = true; $("#app").hidden = false;
+  const sujets = [...new Set(ALL.map((a) => a.sujet).filter(Boolean))];
+  $("#fSujet").innerHTML = '<option value="">Tous les sujets</option>' + sujets.map((s) => `<option>${esc(s)}</option>`).join("");
+  const notes = ALL.filter((a) => a.note).map((a) => a.note);
+  $("#kN").textContent = ALL.length;
+  $("#kAvg").textContent = notes.length ? (notes.reduce((s, n) => s + n, 0) / notes.length).toFixed(1).replace(".", ",") + " / 5" : "—";
+  $("#k7").textContent = ALL.filter((a) => Date.now() - new Date(a.date) < 7 * 864e5).length;
+  $("#kC").textContent = ALL.filter((a) => a.contact).length;
+  render();
+}
+function render() {
+  const q = $("#q").value.toLowerCase(), fn = $("#fNote").value, fs = $("#fSujet").value;
+  const rows = ALL.filter((a) => (!q || JSON.stringify(a).toLowerCase().includes(q)) && (!fn || (fn === "0" ? !a.note : a.note === +fn)) && (!fs || a.sujet === fs));
+  $("#list").innerHTML = rows.map((a) => `<div class="card avis"><div><div class="stars">${a.note ? "★".repeat(a.note) + "☆".repeat(5 - a.note) : '<span class="muted">sans note</span>'}</div><div class="meta">${new Date(a.date).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" })}</div></div>
+    <div>${a.sujet ? `<span class="tag">${esc(a.sujet)}</span>` : ""}${a.page ? `<span class="tag">${esc(a.page)}</span>` : ""}<p>${esc(a.message) || '<span class="muted">(pas de message)</span>'}</p>${a.contact ? `<div class="meta">Contact : ${esc(a.contact)}</div>` : ""}</div>
+    <button class="ghost" type="button" data-del="${esc(a.id)}">Supprimer</button></div>`).join("") || '<p class="muted">Aucun avis pour ces filtres.</p>';
+}
+$("#login").addEventListener("submit", (e) => { e.preventDefault(); token = $("#pw").value; load(); });
+["#q", "#fNote", "#fSujet"].forEach((s) => $(s).addEventListener("input", render));
+$("#reload").addEventListener("click", load);
+$("#logout").addEventListener("click", () => { sessionStorage.removeItem("avis-token"); location.reload(); });
+$("#list").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-del]"); if (!b || !confirm("Supprimer cet avis ?")) return;
+  const r = await fetch("/api/avis?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE", headers: { Authorization: "Bearer " + token } });
+  if (r.ok) { ALL = ALL.filter((a) => a.id !== b.dataset.del); render(); } else $("#err").textContent = "Suppression impossible.";
+});
+$("#csv").addEventListener("click", () => {
+  const cols = ["date", "note", "sujet", "message", "contact", "page", "style"];
+  const cell = (v) => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+  const csv = "﻿" + cols.join(";") + "\n" + ALL.map((a) => cols.map((c) => cell(a[c])).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "avis-insights.csv"; a.click();
+});
+if (token) load();
+</script>
+</body>
+</html>
