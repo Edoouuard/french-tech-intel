@@ -1396,7 +1396,7 @@ $("#avisForm").addEventListener("submit", async (ev) => {
     $("#avisMsg").value = ""; $("#avisContact").value = ""; AV.note = null; setSujet(AV.sujet); $$(".avis-stars [data-note]").forEach((x) => x.classList.remove("on"));
     try { localStorage.setItem("ift-avis-sent", "1"); } catch (e) { /* stockage indisponible */ }
   } catch (e) {
-    $("#avisErr").innerHTML = `${esc(e.message)}. Vous pouvez aussi m'écrire sur <a href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">LinkedIn</a>.`;
+    $("#avisErr").textContent = `${e.message}. Réessayez dans un instant.`;
   } finally { $("#avisSend").disabled = false; }
 });
 // Présentation de première visite : 3 écrans animés
