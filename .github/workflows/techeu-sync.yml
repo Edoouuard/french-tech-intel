@@ -1,6 +1,6 @@
 name: Synchro des sources (Tech.eu, Les Pépites Tech)
 
-# Récupère les levées UK, Allemagne, Italie, Espagne et France (CC BY 4.0) et ouvre/met à jour la branche data/techeu.
+# Récupère les levées UK, Allemagne, Italie, Espagne et France (CC BY 4.0), les récaps Les Pépites Tech et les logos des startups, et met à jour la branche data-techeu.
 on:
   workflow_dispatch:
   schedule:
@@ -22,6 +22,10 @@ jobs:
           for c in UK Germany Italy Spain; do node tools/techeu-sync.js --country "$c" --from 2024-01-01 || echo "échec $c"; done
           node tools/techeu-sync.js --country France --from 2024-01-01 --exits
           node tools/pepites-sync.js --from 2024-01-01
+      - name: Logos des startups françaises (sites et logos des récaps Les Pépites Tech)
+        run: |
+          npm i --no-save --no-package-lock sharp@0.33
+          node tools/startup-logos-fetch.js --out data/techeu || echo "échec logos"
       - name: Publier sur la branche data-techeu
         run: |
           git config user.name "techeu-sync"

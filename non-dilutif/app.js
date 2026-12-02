@@ -504,40 +504,23 @@
     const dette = STADES.map((s) => D.dispositifs.filter((d) => ["pret", "venture-debt", "garantie"].includes(d.cat) && d.stades.includes(s)).length);
     const ROM = ["I", "II", "III", "IV"];
     const pill = (id) => { const d = byId[id]; return d ? `<a class="pill" href="#/d/${id}"><i style="background:${catColor(d.cat)}"></i>${esc(d.nom)}</a>` : ""; };
-    const chapters = [
-      { id: "intro", a: 0, b: 0.075, label: "Départ" },
-      ...STADES.map((s, i) => { const pz = DZWalk.STAGE_Z[i] / DZWalk.Z_END; return { id: s, a: pz - 0.12, b: pz + 0.015, label: D.stades[s].label, i }; }),
-      { id: "fin", a: 0.9, b: 1.01, label: "Arrivée" },
-    ];
 
     app.innerHTML = `
-      <section class="wk" id="wk" aria-label="Promenade : le parcours de financement d'une startup">
-        <div class="wk-stage">
-          <div class="wk-scene"></div><div class="wk-grain"></div><div class="wk-vignette"></div>
-          <div class="wk-chap intro" data-ch="intro">
-            <h1>Financer sa startup <em>sans céder</em> de capital</h1>
-            <p>${N} dispositifs non dilutifs, du premier prêt d'honneur à la dette de croissance. Faites quelques pas dans l'allée : chaque colonne est une étape de la vie d'une startup.</p>
-            <div class="wk-hint"><span>Avancer</span><i></i></div>
-          </div>
-          ${STADES.map((s, i) => {
+      <div class="wrap">
+        <header class="nd-hero">
+          <div class="eyebrow">Non-dilutif · ${N} dispositifs</div>
+          <h1>Financer sa startup <em>sans céder</em> de capital.</h1>
+          <p class="lede">Subventions, prêts d'honneur, crédits d'impôt, garanties et venture debt : du premier prêt d'honneur à la dette de croissance, avec montants, conditions et règles de cumul.</p>
+          <div class="toolbar"><a class="btn primary" href="#/trouver">Trouver mes aides en 5 questions</a><a class="btn" href="#/explorer">Explorer la base</a><a class="btn" href="/#mcp">Interroger depuis Claude ou ChatGPT</a></div>
+        </header>
+        <section class="section nd-stages">
+          <div class="shead"><div><div class="eyebrow">Étape par étape</div><h2>Ce qui s'ouvre à chaque stade</h2></div></div>
+          <div class="grid g4">${STADES.map((s, i) => {
             const n = D.dispositifs.filter((d) => d.stades.includes(s)).length;
-            return `<div class="wk-chap" data-ch="${s}"><div class="plaque">
-              <div class="roman">COLONNE ${ROM[i]} · ${esc(D.stades[s].mois)}</div>
-              <h2>${esc(D.stades[s].label)}</h2>
-              <div><span class="big">${n}</span> <span style="font-size:15px;color:#4a5553">dispositifs ouverts</span></div>
-              <p>${esc(STAGE_TXT[s])}</p>
-              <div class="pills">${STAGE_PICKS[s].map(pill).join("")}</div>
-            </div></div>`;
-          }).join("")}
-          <div class="wk-chap" data-ch="fin"><div class="plaque">
-            <div class="roman">LE BELVÉDÈRE</div>
-            <h2>Et vous, où en êtes-vous ?</h2>
-            <p>Cinq questions suffisent pour trier les ${N} dispositifs et garder ceux qui vous concernent, avec les conditions à vérifier.</p>
-            <div class="toolbar"><a class="btn primary" href="#/trouver">Trouver mes aides</a><a class="btn" href="#/explorer">Toute la base</a></div>
-          </div></div>
-          <nav class="wk-rail" aria-label="Étapes de la promenade">${chapters.map((c) => `<button data-go="${c.a + 0.02}" data-rail="${c.id}"><span>${esc(c.label)}</span><i></i></button>`).join("")}</nav>
-        </div>
-      </section>
+            return `<article class="panel nd-stage"><div class="roman">${ROM[i]} · ${esc(D.stades[s].mois)}</div><h3>${esc(D.stades[s].label)}</h3><div><span class="big">${n}</span> <span class="sub">dispositifs ouverts</span></div><p>${esc(STAGE_TXT[s])}</p><div class="pills">${STAGE_PICKS[s].map(pill).join("")}</div></article>`;
+          }).join("")}</div>
+        </section>
+      </div>
 
       <div class="wrap">
         <section class="section first">
@@ -572,7 +555,6 @@
               <p>Âge, stade, secteur, besoins, localisation. Le tri écarte ce qui ne vous concerne pas et signale les prérequis.</p>
               <a class="btn primary" href="#/trouver" style="margin-top:6px">Commencer</a>
             </div>
-            <div class="art"><img src="/non-dilutif/img/atelier.jpg" alt="Un savant explique des plans à un jeune entrepreneur" loading="lazy" style="object-position:30% 40%"></div>
           </div>
         </section>
 
@@ -593,20 +575,6 @@
         </section>
       </div>`;
 
-    const sec = $("#wk");
-    const chEls = $$(".wk-chap", sec), railEls = $$("[data-rail]", sec);
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    unmountWalk = DZWalk.mount(sec, (p) => {
-      let cur = null;
-      chapters.forEach((c) => { if (p >= c.a && p < c.b) cur = c.id; });
-      if (reduce) cur = "intro";
-      chEls.forEach((e) => e.classList.toggle("on", e.dataset.ch === cur));
-      railEls.forEach((e) => e.classList.toggle("on", e.dataset.rail === cur));
-    });
-    $$("[data-go]", sec).forEach((b) => (b.onclick = () => {
-      const total = sec.offsetHeight - innerHeight;
-      window.scrollTo({ top: sec.offsetTop + Number(b.dataset.go) * total, behavior: reduce ? "auto" : "smooth" });
-    }));
   }
 
   /* ================================================================ */
