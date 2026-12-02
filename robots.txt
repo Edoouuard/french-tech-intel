@@ -1,5 +1,27 @@
+# Insights French Tech : levées de fonds, rachats et fonds VC de la French Tech.
+# Les moteurs de recherche et les assistants IA sont les bienvenus : les données sont faites pour être citées
+# (merci de citer « Insights French Tech » et la page consultée).
+
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin/
+
+# Assistants et moteurs de recherche IA (recherche en direct et indexation)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: MistralAI-User
+Allow: /
+Disallow: /api/
+Disallow: /admin/
 
 Sitemap: https://www.insights-french-tech.com/sitemap.xml
