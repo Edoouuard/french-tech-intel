@@ -100,7 +100,7 @@ main.home { padding-top: 0; }
 .wk-chap.intro { left: 50%; transform: translate(-50%, -56%); width: min(920px, calc(100vw - 32px)); text-align: center; color: #f6eedc; }
 .wk-chap.intro.on { transform: translate(-50%, -62%); }
 .wk-chap.intro h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(46px, 8.4vw, 118px); line-height: .92; letter-spacing: -.015em; margin: 0; text-shadow: 0 2px 30px rgba(10, 30, 32, .35); }
-.wk-chap.intro h1 em { font-style: italic; color: #f3d9a8; }
+.wk-chap.intro h1 em { font-style: normal; color: #f3d9a8; }
 .wk-chap.intro p { font-size: 18px; max-width: 560px; margin: 22px auto 0; color: #efe6d0; text-shadow: 0 1px 14px rgba(10, 30, 32, .5); }
 .wk-hint { margin-top: 34px; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #efe6d0; display: inline-flex; flex-direction: column; align-items: center; gap: 10px; }
 .wk-hint i { width: 1px; height: 42px; background: #efe6d0; transform-origin: top; animation: wkdrop 1.8s ease-in-out infinite; }

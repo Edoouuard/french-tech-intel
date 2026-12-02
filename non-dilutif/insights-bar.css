@@ -102,7 +102,7 @@ main, main.home { padding-top: 116px; }
 .nd-hero { padding: 56px 0 10px; max-width: 980px; }
 .nd-hero h1 { font-family: var(--serif); font-size: clamp(44px, 7.2vw, 104px); line-height: .95; margin: 10px 0 18px; }
 .nd-hero h1 em { font-style: normal; color: var(--terra); }
-[data-style="edito"] .nd-hero h1 em { font-style: italic; }
+[data-style="edito"] .nd-hero h1 em { font-style: normal; }
 .nd-hero .lede { font-size: clamp(17px, 1.6vw, 20px); color: var(--ink-2); max-width: 62ch; margin: 0 0 22px; }
 .nd-hero .toolbar { display: flex; flex-wrap: wrap; gap: 10px; }
 .nd-stages .nd-stage { display: flex; flex-direction: column; gap: 10px; }
@@ -121,7 +121,7 @@ main, main.home { padding-top: 116px; }
 .ph .eyebrow { color: var(--terra); }
 .ph h1 { font-size: clamp(42px, 6.4vw, 92px); max-width: 20ch; }
 .ph h1 em { color: var(--terra); }
-[data-style="edito"] .ph h1 em { font-style: italic; }
+[data-style="edito"] .ph h1 em { font-style: normal; }
 .ph .lead { color: var(--ink-2); }
 .ph .lead a { color: inherit; }
 [data-style="edito"] .ph { border-bottom: 1px solid var(--ink); margin-bottom: 28px; }
