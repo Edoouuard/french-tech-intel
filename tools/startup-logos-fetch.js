@@ -75,25 +75,38 @@ function parseRecap(html) {
   const list = [...byName.values()].slice(0, limit || undefined);
   let ok = 0;
   const square = async (buf) => sharp(buf, { animated: false }).resize(64, 64, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 86 }).toBuffer();
+  // 1er passage : icônes des sites. Une icône identique chez plusieurs startups est celle d'un hébergeur
+  // ou d'un créateur de sites (pas un logo) : on la remplace par le logo publié dans le récap.
+  const crypto = require("crypto");
+  const fav = new Map(), seen = new Map();
+  for (const [i, e] of list.entries()) {
+    if (!e.site) continue;
+    const r = await fetchBuf(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(e.site)}&sz=128`, 2);
+    if (r.status === 200 && r.buf) {
+      try {
+        const meta = await sharp(r.buf).metadata();
+        const st = await sharp(r.buf).stats();
+        if ((meta.width || 0) >= 64 && st.entropy > 0.6) {
+          const h = crypto.createHash("md5").update(r.buf).digest("hex");
+          fav.set(e.slug, { buf: r.buf, h }); seen.set(h, (seen.get(h) || 0) + 1);
+        }
+      } catch (err) { /* image illisible */ }
+    }
+    if (i % 100 === 0) process.stderr.write(`icônes ${i + 1}/${list.length}\n`);
+    await sleep(120);
+  }
+  // 2e passage : écriture, logo du récap en repli
   for (const [i, e] of list.entries()) {
     const file = path.join(dir, e.slug + ".webp");
     let done = false;
-    if (e.site) {
-      const fav = await fetchBuf(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(e.site)}&sz=128`, 2);
-      if (fav.status === 200 && fav.buf) {
-        try {
-          const meta = await sharp(fav.buf).metadata();
-          if ((meta.width || 0) >= 64) { fs.writeFileSync(file, await square(fav.buf)); e.source = "favicon"; done = true; }
-        } catch (err) { /* image illisible */ }
-      }
-    }
+    const f = fav.get(e.slug);
+    if (f && seen.get(f.h) === 1) { try { fs.writeFileSync(file, await square(f.buf)); e.source = "favicon"; done = true; } catch (err) { /* image illisible */ } }
     if (!done && e.logo) {
       const lg = await fetchBuf(e.logo, 2);
-      if (lg.buf) { try { fs.writeFileSync(file, await square(lg.buf)); e.source = "recap"; done = true; } catch (err) { /* image illisible */ } }
+      if (lg.buf) { try { fs.writeFileSync(file, await square(lg.buf)); e.source = "recap"; done = true; } catch (err) { /* image illisible */ } await sleep(120); }
     }
-    if (done) { e.file = e.slug + ".webp"; ok++; }
-    if (i % 50 === 0) process.stderr.write(`logos ${i + 1}/${list.length} · ${ok} ok\n`);
-    await sleep(150);
+    if (done) { e.file = e.slug + ".webp"; ok++; } else if (fs.existsSync(file)) fs.unlinkSync(file);
+    if (i % 100 === 0) process.stderr.write(`logos ${i + 1}/${list.length} · ${ok} ok\n`);
   }
   fs.writeFileSync(path.join(outDir, "startup-sites.json"), JSON.stringify({ meta: { fetchedAt: new Date().toISOString(), recaps: recaps.length, startups: list.length, logos: ok }, rows: list }, null, 0));
   console.log(`${list.length} startups, ${ok} logos`);
