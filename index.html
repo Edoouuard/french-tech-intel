@@ -785,6 +785,11 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 @media (max-width: 760px) { .askai { grid-template-columns: auto 1fr; } .askai .acts { grid-column: 1 / -1; } }
 [data-style="edito"] .aibtn, [data-style="edito"] .askai { border-radius: 0; }
 @media (prefers-reduced-motion: reduce) { .aibtn::after { animation: none; } }
+
+/* ---- logos de startups dans les tableaux ---- */
+.tr .nm.nm-l { display: flex; gap: 10px; align-items: flex-start; }
+.tr .nm.nm-l .av { margin-top: 1px; }
+.tr .nm.nm-l .nm-t { min-width: 0; }
 </style>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
@@ -1214,6 +1219,7 @@ var PE_BASE=[{"cible":"Sebia","fonds":"Astorg, Montagu PE","type":"LBO","secteur
 <script src="assets/public-profiles.js"></script>
 <script src="assets/followons.js"></script>
 <script src="assets/europe-map.js"></script>
+<script src="assets/startup-logos.js"></script>
 <script src="assets/logos.js"></script>
 <script src="assets/app.js"></script>
 

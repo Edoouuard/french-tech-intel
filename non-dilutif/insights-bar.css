@@ -128,3 +128,10 @@ main, main.home { padding-top: 116px; }
 [data-style="bento"] .ph h1 { font-weight: 800; letter-spacing: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ph { background: transparent !important; } }
 [data-style="bento"] .ph h1 em { font-style: normal; }
+@media (max-width: 720px) {
+  .ift-bar .wrap { flex-wrap: wrap; height: auto !important; padding-block: 8px 6px; row-gap: 6px; }
+  .ift-brand { margin-right: auto; }
+  .ift-links { order: 5; width: 100%; margin-left: 0; }
+  main, main.home { padding-top: 150px; }
+  .top .wrap.nd-sub { min-height: 50px; }
+}
