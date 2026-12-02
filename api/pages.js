@@ -1,4 +1,4 @@
-// Pages indexables (/startup/…, /fonds/…, /levees/…, index et sitemap.xml), rendues à partir
+// Pages indexables (/startup/…, /fonds/…, /levees/…, /barometre, /secteur/…, /europe/…, index, sitemap.xml et llms.txt), rendues à partir
 // des données d'index.html. Les URL publiques sont réécrites vers cette fonction par vercel.json ;
 // le chemin demandé arrive dans le paramètre `p`. Mises en cache par le CDN jusqu'au prochain déploiement.
 const fs = require("fs");
@@ -11,7 +11,7 @@ let pages = null;
 const read = (f) => { try { return fs.readFileSync(path.join(__dirname, "..", f), "utf8"); } catch (e) { return ""; } };
 let nd = null;
 const getNd = () => nd || (nd = createNonDilutif(read("non-dilutif/data.js")));
-const get = () => pages || (pages = createPages(read("index.html"), VEH, read("assets/logos.js"), getNd()));
+const get = () => pages || (pages = createPages(read("index.html"), VEH, read("assets/logos.js"), getNd(), read("data/europe-rounds.json")));
 
 module.exports = (req, res) => {
   const url = new URL(req.url, "https://www.insights-french-tech.com");

@@ -78,3 +78,10 @@ node tools/test-mcp.js https://www.insights-french-tech.com/mcp   # test de la p
 - Mise en service, une fois : Vercel > Storage > Create > Blob, accès **Private**, puis « Connect to project » french-tech-intel (crée `BLOB_READ_WRITE_TOKEN`) ; ajouter `AVIS_ADMIN_TOKEN` dans Settings > Environment Variables ; redéployer.
 - La présentation de première visite se remontre à tout le monde en changeant `INTRO_KEY` dans `assets/app.js`. Pour la revoir soi-même : `/?intro=1`.
 
+
+## Référencement dans les IA (GEO)
+
+- Pages serveur citables : `/barometre` (chiffres clés, FAQ, méthodologie), `/secteurs` et `/secteur/<slug>`, `/europe` et `/europe/<pays>`, en plus de `/levees/<mois>`, `/startup/…` et `/fonds/…`. Chaque page s'ouvre sur une phrase chiffrée et datée.
+- Données structurées : `Dataset`, `FAQPage`, `Organization` et `WebSite` (accueil et baromètre), fil d'Ariane partout.
+- `robots.txt` autorise explicitement les robots des assistants IA ; `/llms.txt` est généré avec les chiffres du jour ; `/confidentialite` est requis par les annuaires de connecteurs.
+- Inscription du serveur MCP dans les annuaires (Claude, ChatGPT, registre MCP officiel, annuaires communautaires) : voir `docs/annuaires-mcp.md` et `server.json`.

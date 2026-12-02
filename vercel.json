@@ -21,6 +21,34 @@
       "destination": "/api/pages?p=/sitemap.xml"
     },
     {
+      "source": "/llms.txt",
+      "destination": "/api/pages?p=/llms.txt"
+    },
+    {
+      "source": "/confidentialite",
+      "destination": "/api/pages?p=/confidentialite"
+    },
+    {
+      "source": "/barometre",
+      "destination": "/api/pages?p=/barometre"
+    },
+    {
+      "source": "/secteurs",
+      "destination": "/api/pages?p=/secteurs"
+    },
+    {
+      "source": "/secteur/:slug",
+      "destination": "/api/pages?p=/secteur/:slug"
+    },
+    {
+      "source": "/europe",
+      "destination": "/api/pages?p=/europe"
+    },
+    {
+      "source": "/europe/:pays",
+      "destination": "/api/pages?p=/europe/:pays"
+    },
+    {
       "source": "/levees",
       "destination": "/api/pages?p=/levees"
     },
@@ -63,7 +91,7 @@
       "maxDuration": 30
     },
     "api/pages.js": {
-      "includeFiles": "{index.html,assets/logos.js,non-dilutif/data.js}",
+      "includeFiles": "{index.html,assets/logos.js,non-dilutif/data.js,data/europe-rounds.json}",
       "maxDuration": 30
     },
     "api/avis.js": {
