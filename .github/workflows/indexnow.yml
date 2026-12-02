@@ -1,0 +1,39 @@
+name: IndexNow (Bing, ChatGPT Search, Copilot)
+
+# Signale les pages modifiées dès qu'une mise à jour arrive sur master, une fois le site redéployé.
+# À la main : Actions → IndexNow → Run workflow (cocher « all » pour envoyer tout le plan du site).
+on:
+  push:
+    branches: [master]
+    paths: [index.html, "lib/**", "data/**", "non-dilutif/data.js"]
+  schedule:
+    - cron: "41 11 * * 1" # chaque lundi après la mise à jour hebdomadaire
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "Envoyer toutes les URL du plan du site"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Attendre le redéploiement Vercel
+        if: github.event_name == 'push'
+        run: |
+          key=$(ls | grep -E '^[0-9a-f]{32}\.txt$' | head -1)
+          for i in $(seq 1 30); do
+            if curl -sf "https://www.insights-french-tech.com/$key" >/dev/null; then break; fi
+            sleep 10
+          done
+          sleep 120
+      - name: Signaler les pages à IndexNow
+        run: node tools/indexnow.js ${{ inputs.all && '--all' || '' }}

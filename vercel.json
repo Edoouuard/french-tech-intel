@@ -81,6 +81,42 @@
       "destination": "/api/pages?p=/non-dilutif/:path*"
     },
     {
+      "source": "/feed.xml",
+      "destination": "/api/pages?p=/feed.xml"
+    },
+    {
+      "source": "/levees-de-la-semaine",
+      "destination": "/api/pages?p=/levees-de-la-semaine"
+    },
+    {
+      "source": "/classements",
+      "destination": "/api/pages?p=/classements"
+    },
+    {
+      "source": "/classements/:slug",
+      "destination": "/api/pages?p=/classements/:slug"
+    },
+    {
+      "source": "/donnees",
+      "destination": "/api/pages?p=/donnees"
+    },
+    {
+      "source": "/donnees/:file",
+      "destination": "/api/pages?p=/donnees/:file"
+    },
+    {
+      "source": "/assistant-ia",
+      "destination": "/api/pages?p=/assistant-ia"
+    },
+    {
+      "source": "/en",
+      "destination": "/api/pages?p=/en"
+    },
+    {
+      "source": "/en/:path*",
+      "destination": "/api/pages?p=/en/:path*"
+    },
+    {
       "source": "/admin/avis",
       "destination": "/admin/avis.html"
     }
