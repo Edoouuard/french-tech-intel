@@ -18,20 +18,17 @@ C'est la seule façon d'apparaître dans Claude : la liste du registre MCP offic
 
 ## 3. Registre MCP officiel (registry.modelcontextprotocol.io)
 
-Repris automatiquement par d'autres annuaires (GitHub, agrégateurs).
+Automatique : le workflow `.github/workflows/publish-mcp.yml` publie `server.json` dès qu'il change sur master (connexion GitHub OIDC, aucun jeton à stocker). On peut aussi le lancer à la main : Actions → « Publish to MCP Registry » → Run workflow.
 
-```bash
-# depuis la racine du dépôt (server.json est prêt)
-brew install mcp-publisher        # ou binaire depuis github.com/modelcontextprotocol/registry/releases
-mcp-publisher login github        # compte GitHub Edoouuard
-mcp-publisher publish
-```
-
-Le nom `io.github.edoouuard/insights-french-tech` est lié au compte GitHub. Pour un nom à ton domaine (`com.insights-french-tech/...`), il faut une vérification DNS ou HTTP (`mcp-publisher login dns`).
+- Nom : `io.github.Edoouuard/insights-french-tech` (la casse doit être celle du compte GitHub).
+- Pour publier une mise à jour, augmenter `version` dans `server.json` : le registre refuse une version déjà publiée.
+- PulseMCP, Glama et d'autres agrégateurs reprennent le registre officiel tout seuls.
 
 ## 4. Annuaires communautaires
 
-Smithery, Glama, mcp.so, PulseMCP : formulaire « Submit server » avec l'URL et les textes ci-dessous. Plusieurs reprennent déjà le registre officiel.
+- Glama : la fiche est importée depuis le registre officiel ; `glama.json` (racine du dépôt) permet de la revendiquer avec le compte GitHub Edoouuard.
+- mcp.so, Smithery, mcpservers.org : formulaire « Submit » avec l'URL et les textes ci-dessous (compte requis).
+- awesome-mcp-servers (punkpeye) : pull request, catégorie « Finance & Fintech », une fois la fiche Glama en ligne.
 
 ---
 
