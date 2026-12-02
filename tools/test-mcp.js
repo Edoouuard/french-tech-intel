@@ -15,7 +15,14 @@ async function run(url) {
   const tool = async (name, args = {}) => (await call("tools/call", { name, arguments: args })).structuredContent;
   const init = await call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } });
   console.log("serveur :", init.serverInfo.name, init.serverInfo.version);
-  console.log("outils :", (await call("tools/list", {})).tools.length);
+  const tools = (await call("tools/list", {})).tools;
+  console.log("outils :", tools.length);
+  // Exigences de l'annuaire des connecteurs Claude : titre lisible et chaque paramètre typé
+  for (const t of tools) {
+    if (!t.title || !(t.annotations && t.annotations.title)) throw new Error(`${t.name} : titre manquant`);
+    for (const [k, v] of Object.entries((t.inputSchema && t.inputSchema.properties) || {})) if (!v.type && !v.anyOf && !v.enum) throw new Error(`${t.name}.${k} : paramètre sans type`);
+  }
+  console.log("titres et types des paramètres : ok");
   const d = await tool("search_deals", { limit: 3 });
   console.log("dernières levées :", d.deals.map((x) => `${x.company} ${x.amount_eur_m ?? "n.c."}M ${x.date}`).join(" | "));
   const f = await tool("find_investors", { sector: "IA", stage: "Seed", amount_eur_m: 2, limit: 3 });
