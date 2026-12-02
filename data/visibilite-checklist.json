@@ -1,0 +1,200 @@
+[
+ {
+  "id": "registre-officiel",
+  "ordre": 1,
+  "groupe": "MCP",
+  "nom": "Registre MCP officiel",
+  "action": "Publié automatiquement à chaque nouvelle version de server.json",
+  "statut": "fait",
+  "lien": "https://registry.modelcontextprotocol.io/v0.1/servers?search=insights-french-tech"
+ },
+ {
+  "id": "claude",
+  "ordre": 2,
+  "groupe": "MCP",
+  "nom": "Annuaire des connecteurs Claude",
+  "action": "Soumis : attendre la revue d'Anthropic",
+  "statut": "en cours",
+  "lien": "https://claude.ai/directory"
+ },
+ {
+  "id": "chatgpt",
+  "ordre": 3,
+  "groupe": "MCP",
+  "nom": "Apps ChatGPT",
+  "action": "Soumettre l'app sur l'OpenAI Developer Platform (mêmes textes que Claude)",
+  "statut": "à faire",
+  "lien": "https://platform.openai.com/"
+ },
+ {
+  "id": "glama",
+  "ordre": 4,
+  "groupe": "MCP",
+  "nom": "Glama",
+  "action": "Attendre l'import depuis le registre, puis revendiquer la fiche (glama.json prêt)",
+  "statut": "en cours",
+  "lien": "https://glama.ai/mcp/connectors"
+ },
+ {
+  "id": "pulsemcp",
+  "ordre": 5,
+  "groupe": "MCP",
+  "nom": "PulseMCP",
+  "action": "Repris du registre officiel : vérifier que la fiche apparaît",
+  "statut": "en cours",
+  "lien": "https://www.pulsemcp.com/servers"
+ },
+ {
+  "id": "mcp-so",
+  "ordre": 6,
+  "groupe": "MCP",
+  "nom": "mcp.so",
+  "action": "Formulaire Submit avec l'URL du serveur et la description",
+  "statut": "à faire",
+  "lien": "https://mcp.so"
+ },
+ {
+  "id": "smithery",
+  "ordre": 7,
+  "groupe": "MCP",
+  "nom": "Smithery",
+  "action": "Ajouter le serveur distant (compte requis)",
+  "statut": "à faire",
+  "lien": "https://smithery.ai"
+ },
+ {
+  "id": "mcpservers-org",
+  "ordre": 8,
+  "groupe": "MCP",
+  "nom": "mcpservers.org",
+  "action": "Formulaire Submit",
+  "statut": "à faire",
+  "lien": "https://mcpservers.org"
+ },
+ {
+  "id": "awesome-mcp",
+  "ordre": 9,
+  "groupe": "MCP",
+  "nom": "awesome-mcp-servers",
+  "action": "Pull request, catégorie Finance & Fintech, une fois la fiche Glama en ligne",
+  "statut": "à faire",
+  "lien": "https://github.com/punkpeye/awesome-mcp-servers"
+ },
+ {
+  "id": "cline",
+  "ordre": 10,
+  "groupe": "MCP",
+  "nom": "Cline MCP Marketplace",
+  "action": "Ouvrir une issue de soumission sur le dépôt",
+  "statut": "à faire",
+  "lien": "https://github.com/cline/mcp-marketplace"
+ },
+ {
+  "id": "cursor",
+  "ordre": 11,
+  "groupe": "MCP",
+  "nom": "Cursor Directory",
+  "action": "Soumettre le serveur MCP",
+  "statut": "à faire",
+  "lien": "https://cursor.directory"
+ },
+ {
+  "id": "search-console",
+  "ordre": 12,
+  "groupe": "Site",
+  "nom": "Google Search Console",
+  "action": "Renvoyer sitemap.xml (3 parties) et demander l'indexation de 10 fiches fonds par jour",
+  "statut": "en cours",
+  "lien": "https://search.google.com/search-console"
+ },
+ {
+  "id": "bing",
+  "ordre": 13,
+  "groupe": "Site",
+  "nom": "Bing Webmaster Tools",
+  "action": "Importer depuis Search Console et envoyer le sitemap (alimente ChatGPT Search et Copilot)",
+  "statut": "à faire",
+  "lien": "https://www.bing.com/webmasters"
+ },
+ {
+  "id": "indexnow",
+  "ordre": 14,
+  "groupe": "Site",
+  "nom": "IndexNow",
+  "action": "Automatique à chaque mise à jour",
+  "statut": "fait",
+  "lien": "https://www.indexnow.org/"
+ },
+ {
+  "id": "geo-fichiers",
+  "ordre": 15,
+  "groupe": "Site",
+  "nom": "llms.txt, robots.txt, JSON-LD",
+  "action": "En ligne",
+  "statut": "fait",
+  "lien": "https://www.insights-french-tech.com/llms.txt"
+ },
+ {
+  "id": "geo-pages",
+  "ordre": 16,
+  "groupe": "Site",
+  "nom": "Pages Baromètre, Secteurs, Europe",
+  "action": "En ligne",
+  "statut": "fait",
+  "lien": "https://www.insights-french-tech.com/barometre"
+ },
+ {
+  "id": "geo-nouvelles-pages",
+  "ordre": 17,
+  "groupe": "Site",
+  "nom": "Classements, levées de la semaine, CSV, RSS, pages MCP et anglaises",
+  "action": "En ligne depuis le 2 décembre",
+  "statut": "fait",
+  "lien": "https://www.insights-french-tech.com/classements"
+ },
+ {
+  "id": "data-gouv",
+  "ordre": 18,
+  "groupe": "Diffusion",
+  "nom": "data.gouv.fr",
+  "action": "Vérifier les droits de redistribution, puis publier le CSV (fiche prête dans docs/visibilite.md)",
+  "statut": "à faire",
+  "lien": "https://www.data.gouv.fr/"
+ },
+ {
+  "id": "show-hn",
+  "ordre": 19,
+  "groupe": "Diffusion",
+  "nom": "Show HN (Hacker News)",
+  "action": "Poster le texte prêt dans docs/visibilite.md",
+  "statut": "à faire",
+  "lien": "https://news.ycombinator.com/submit"
+ },
+ {
+  "id": "presse",
+  "ordre": 20,
+  "groupe": "Diffusion",
+  "nom": "Presse tech (Maddyness, FrenchWeb, Les Echos Start)",
+  "action": "Envoyer le mail prêt dans docs/visibilite.md",
+  "statut": "à faire",
+  "lien": "https://www.maddyness.com/"
+ },
+ {
+  "id": "linkedin",
+  "ordre": 21,
+  "groupe": "Diffusion",
+  "nom": "Posts LinkedIn",
+  "action": "Mardi : fonds seed. Jeudi : levées de la semaine (docs/lancement.md)",
+  "statut": "à faire",
+  "lien": "https://www.linkedin.com/in/edouard-guillermain/"
+ },
+ {
+  "id": "reddit",
+  "ordre": 22,
+  "groupe": "Diffusion",
+  "nom": "Reddit (r/mcp, r/ClaudeAI)",
+  "action": "Un post par communauté, avec une question pour lancer la discussion",
+  "statut": "à faire",
+  "lien": "https://www.reddit.com/r/mcp/"
+ }
+]

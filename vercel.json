@@ -123,6 +123,10 @@
     {
       "source": "/admin/avis",
       "destination": "/admin/avis.html"
+    },
+    {
+      "source": "/admin/visibilite",
+      "destination": "/admin/visibilite.html"
     }
   ],
   "functions": {
@@ -136,6 +140,9 @@
     },
     "api/avis.js": {
       "maxDuration": 15
+    },
+    "api/visibilite.js": {
+      "maxDuration": 30
     }
   },
   "headers": [
