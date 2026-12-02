@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.edoouuard/insights-french-tech",
+  "name": "io.github.Edoouuard/insights-french-tech",
   "title": "Insights French Tech",
   "description": "Levées, rachats, fonds VC et aides non dilutives de la French Tech depuis 2024, et l'Europe.",
   "websiteUrl": "https://www.insights-french-tech.com/",
