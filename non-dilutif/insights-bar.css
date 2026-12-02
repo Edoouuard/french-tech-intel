@@ -135,3 +135,5 @@ main, main.home { padding-top: 116px; }
   main, main.home { padding-top: 150px; }
   .top .wrap.nd-sub { min-height: 50px; }
 }
+
+h1 em, h2 em, h3 em { font-style: normal; }
