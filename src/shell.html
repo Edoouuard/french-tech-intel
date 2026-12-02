@@ -343,6 +343,11 @@ main { padding-block: 28px 80px; }
 .tip small { display: block; font-family: var(--f-mono); font-size: .68rem; opacity: .75; }
 footer { border-top: 1px solid var(--line); padding-block: 26px 40px; color: var(--muted); font-size: .84rem; }
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.seo-links { border-top: 1px solid var(--line); padding-block: 22px 6px; color: var(--muted); font-size: .8rem; }
+.seo-links .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.seo-links h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; color: var(--ink, inherit); font-weight: 600; }
+.seo-links p { margin: 0; line-height: 1.9; }
+.seo-links a { color: inherit; }
 /* ---------- MCP ---------- */
 @keyframes ring { from { transform: scale(.85); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
 .flow svg { width: 100%; height: auto; display: block; }
@@ -1123,6 +1128,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </section>
 </main>
 
+<!--@@SEOLINKS@@-->
 <footer>
   <div class="wrap"><span>Fait par <a href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">Edouard Guillermain</a> · Une question, une idée ? <a href="https://www.linkedin.com/in/edouard-guillermain/" target="_blank" rel="noopener">Écrivez-moi sur LinkedIn</a> ou <button class="linkbtn" type="button" data-avis>donnez votre avis</button></span> · <a href="/barometre">Baromètre</a> · <a href="/levees-de-la-semaine">Cette semaine</a> · <a href="/classements">Classements</a> · <a href="/secteurs">Secteurs</a> · <a href="/donnees">Données (CSV)</a> · <a href="/assistant-ia">Serveur MCP</a> · <a href="/en">English</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/europe">Europe</a> · <a href="/levees">Levées par mois</a> · <a href="/startups">Annuaire des startups</a> · <a href="/fonds">Fonds et investisseurs</a> · <a href="/non-dilutif">Financements non dilutifs</a></div>
 </footer>
