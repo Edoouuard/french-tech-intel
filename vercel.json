@@ -121,6 +121,14 @@
       "destination": "/api/pages?p=/en/:path*"
     },
     {
+      "source": "/og/:path*",
+      "destination": "/api/og?p=/:path*"
+    },
+    {
+      "source": "/badge/:kind/:file",
+      "destination": "/api/pages?p=/badge/:kind/:file"
+    },
+    {
       "source": "/admin/avis",
       "destination": "/admin/avis.html"
     }
@@ -136,6 +144,10 @@
     },
     "api/avis.js": {
       "maxDuration": 15
+    },
+    "api/og.js": {
+      "includeFiles": "{index.html,assets/logos.js,non-dilutif/data.js,data/europe-rounds.json,assets/fonts/*.woff}",
+      "maxDuration": 30
     }
   },
   "headers": [
