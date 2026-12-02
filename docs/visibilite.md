@@ -48,3 +48,12 @@ Les IA citent surtout ce qui est repris ailleurs.
 > Edouard Guillermain
 
 **Post LinkedIn mensuel :** un chiffre du baromètre et un classement (par exemple « les 10 fonds seed les plus actifs ces 12 derniers mois »), avec le lien vers la page `/classements/…` correspondante.
+
+## Indexation Google des fiches fonds et startups
+
+Si la Search Console affiche « Détectée, actuellement non indexée » :
+- Le plan du site est découpé (`/sitemap-pages.xml`, `/sitemap-fonds.xml`, `/sitemap-startups.xml`) avec la vraie date de mise à jour de chaque page. Dans la Search Console, envoyer à nouveau `sitemap.xml` : les trois parties apparaissent et l'on suit l'indexation des fonds à part.
+- Demander l'indexation à la main (Inspection de l'URL → Demander l'indexation) pour 10 à 15 fiches fonds parmi les plus actifs, environ 10 par jour.
+- La page d'accueil contient désormais des liens HTML vers 60 fonds, 40 startups récentes et les secteurs : Google découvre les fiches en explorant le site, pas seulement par le plan du site.
+- Chaque fiche fonds a un résumé propre, son portefeuille complet et une FAQ : moins de risque d'être vue comme une page modèle répétée.
+- Les liens depuis d'autres sites (presse, LinkedIn, annuaires) restent ce qui accélère le plus l'exploration d'un site récent.

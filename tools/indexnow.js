@@ -20,7 +20,7 @@ const key = keyFile.slice(0, -4);
 const all = process.argv.includes("--all"), dry = process.argv.includes("--dry");
 const P = createPages(read("index.html"), require("../data/vehicles.json"), read("assets/logos.js"), createNonDilutif(read("non-dilutif/data.js")), read("data/europe-rounds.json"));
 const urls = all
-  ? [...P.render("/sitemap.xml").body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  ? P.allSitemapUrls()
   : P.freshUrls().map((u) => SITE + u);
 
 (async () => {

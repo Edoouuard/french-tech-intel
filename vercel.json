@@ -21,6 +21,10 @@
       "destination": "/api/pages?p=/sitemap.xml"
     },
     {
+      "source": "/sitemap-:part(pages|fonds|startups).xml",
+      "destination": "/api/pages?p=/sitemap-:part.xml"
+    },
+    {
       "source": "/llms.txt",
       "destination": "/api/pages?p=/llms.txt"
     },

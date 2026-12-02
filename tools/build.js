@@ -31,7 +31,18 @@ const body = shell
   .replace("<!--@@VEH@@-->", '<script src="assets/vehicles.js"></script>\n<script src="assets/public-profiles.js"></script>\n<script src="assets/followons.js"></script>')
   .replace("<!--@@LOGOS@@-->", '<script src="assets/logos.js"></script>')
   .replace("<!--@@APP@@-->", '<script src="assets/app.js"></script>');
-const split = body.indexOf("</style>") + "</style>".length;
+// Liens explorables en HTML pur vers les fonds, startups et secteurs (l'application est en JavaScript :
+// sans eux, Google ne trouve les fiches que par le plan du site, ce qui retarde leur indexation).
+let seo = "";
+try {
+  const { createPages } = require("../lib/pages.js");
+  const { createNonDilutif } = require("../lib/nondilutif.js");
+  const rd = (f) => { try { return fs.readFileSync(path.join(root, f), "utf8"); } catch (e) { return ""; } };
+  const P = createPages(html, require("../data/vehicles.json"), rd("assets/logos.js"), createNonDilutif(rd("non-dilutif/data.js")), rd("data/europe-rounds.json"));
+  seo = P.seoLinks();
+} catch (e) { console.error("Liens SEO non générés :", e.message); }
+const body2 = body.replace("<!--@@SEOLINKS@@-->", () => seo);
+const split = body2.indexOf("</style>") + "</style>".length;
 const analytics = `\n<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>`;
-fs.writeFileSync(indexPath, head + body.slice(0, split) + analytics + "\n</head>\n<body>\n" + body.slice(split).trimStart() + "\n</body>\n</html>\n");
+fs.writeFileSync(indexPath, head + body2.slice(0, split) + analytics + "\n</head>\n<body>\n" + body2.slice(split).trimStart() + "\n</body>\n</html>\n");
 console.log(`index.html régénéré · ${data.length} lignes de données conservées`);
