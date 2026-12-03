@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Visibilité · Back-office Insights</title>
+<style>
+  :root { --bg: #F4F2EC; --card: #fff; --fg: #15140F; --muted: #6B675C; --line: rgba(21,20,15,.12); --accent: #C8341C; --ok: #1E7A4E; --warn: #B26B00; --bar: #15140F; --track: rgba(21,20,15,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg: #121210; --card: #1B1A17; --fg: #F2EFE6; --muted: #A29D90; --line: rgba(242,239,230,.12); --bar: #F2EFE6; --track: rgba(242,239,230,.1); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px; }
+  h1 { font-size: 1.8rem; margin: 0 0 4px; letter-spacing: -.02em; }
+  h2 { font-size: 1.15rem; margin: 30px 0 4px; }
+  h3 { font-size: .95rem; margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; min-width: 0; }
+  form.login { display: flex; gap: 8px; max-width: 460px; margin-top: 20px; }
+  input, select, button { font: inherit; }
+  input[type=password], select { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--fg); }
+  form.login input { flex: 1; }
+  button { padding: 9px 14px; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); cursor: pointer; }
+  button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+  .kpis b { display: block; font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .kpis span { font-size: .8rem; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 150px; padding-top: 18px; }
+  .bars div { flex: 1; background: var(--bar); border-radius: 3px 3px 0 0; position: relative; min-height: 1px; }
+  .bars div span { position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font-size: .68rem; color: var(--muted); white-space: nowrap; }
+  .axis { display: flex; gap: 4px; font-size: .68rem; color: var(--muted); margin-top: 4px; }
+  .axis span { flex: 1; text-align: center; overflow: hidden; }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; margin-bottom: 8px; font-size: .9rem; }
+  .row .l { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row .t { grid-column: 1 / -1; height: 5px; background: var(--track); border-radius: 3px; overflow: hidden; }
+  .row .t i { display: block; height: 100%; background: var(--bar); }
+  .badge { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 10px; border-radius: 99px; border: 1px solid currentColor; }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { text-align: left; font-size: .75rem; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td a { color: inherit; }
+  .prog { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .prog .t { flex: 1; height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; }
+  .prog .t i { display: block; height: 100%; background: var(--ok); }
+  .err { color: var(--accent); margin-top: 10px; }
+  .note { font-size: .8rem; color: var(--muted); }
+  @media (max-width: 800px) { .kpis { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: 1fr; } td:nth-child(1), th:nth-child(1) { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Visibilité du site et du MCP</h1>
+  <p class="muted">Back-office d'Insights French Tech : audience, usage du serveur MCP, annuaires et inscriptions.</p>
+  <form class="login" id="login"><input type="password" id="pw" placeholder="Mot de passe (AVIS_ADMIN_TOKEN)" autocomplete="current-password" required><button>Ouvrir</button></form>
+  <div class="err" id="err"></div>
+  <div id="app" hidden>
+    <div class="top">
+      <select id="weeks" aria-label="Période"><option value="4">4 dernières semaines</option><option value="12" selected>12 dernières semaines</option><option value="24">24 dernières semaines</option></select>
+      <button class="ghost" type="button" id="reload">Actualiser</button>
+      <button class="ghost" type="button" id="logout">Se déconnecter</button>
+      <span class="note" id="per"></span>
+    </div>
+    <p class="err" id="warn"></p>
+    <div class="kpis">
+      <div class="card"><b id="kConn">—</b><span class="muted">connexions au MCP</span></div>
+      <div class="card"><b id="kCalls">—</b><span class="muted">appels d'outils</span></div>
+      <div class="card"><b id="kClients">—</b><span class="muted">clients IA distincts</span></div>
+      <div class="card"><b id="kPv">—</b><span class="muted">pages vues</span></div>
+      <div class="card"><b id="kSearch">—</b><span class="muted">via moteurs</span></div>
+      <div class="card"><b id="kAi">—</b><span class="muted">via une IA</span></div>
+    </div>
+
+    <h2>Serveur MCP</h2>
+    <div class="grid">
+      <div class="card"><h3>Connexions par semaine</h3><div id="chConn"></div></div>
+      <div class="card"><h3>Appels d'outils par semaine</h3><div id="chCalls"></div></div>
+      <div class="card"><h3>Assistants qui se connectent</h3><div id="lClients"></div></div>
+      <div class="card"><h3>Outils les plus appelés</h3><div id="lTools"></div></div>
+    </div>
+
+    <h2>Site et référencement</h2>
+    <div class="grid">
+      <div class="card"><h3>Pages vues par semaine</h3><div id="chPv"></div></div>
+      <div class="card"><h3>D'où viennent les visiteurs</h3><div id="lChannels"></div></div>
+      <div class="card"><h3>Pages d'entrée par type</h3><div id="lTypes"></div></div>
+      <div class="card"><h3>Sites référents</h3><div id="lRefs"></div></div>
+    </div>
+
+    <h2>Annuaires et inscriptions</h2>
+    <div class="grid">
+      <div class="card"><h3>Registre MCP officiel</h3><div id="reg">—</div></div>
+      <div class="card"><h3>Glama</h3><div id="glama">—</div></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="prog"><span id="progTxt">—</span><div class="t"><i id="progBar" style="width:0"></i></div></div>
+      <p class="err" id="saveErr"></p>
+      <div style="overflow-x:auto"><table><thead><tr><th>Groupe</th><th>Annuaire</th><th>À faire</th><th>Statut</th></tr></thead><tbody id="list"></tbody></table></div>
+    </div>
+    <p class="note" style="margin-top:20px">Sources : Vercel Web Analytics (production), registre MCP officiel et Glama lus en direct. Les tests du serveur MCP faits pendant le développement sont comptés dans les appels.</p>
+  </div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = (n) => (Number(n) || 0).toLocaleString("fr-FR");
+const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const wk = (s) => { const d = new Date(s); return d.getUTCDate() + " " + MOIS[d.getUTCMonth()]; };
+let token = sessionStorage.getItem("avis-token") || "";
+
+function bars(el, rows, field) {
+  if (!rows.length) { el.innerHTML = '<p class="muted">Aucune donnée sur la période.</p>'; return; }
+  const max = Math.max(1, ...rows.map((r) => r[field]));
+  const every = Math.ceil(rows.length / 8);
+  el.innerHTML = `<div class="bars">${rows.map((r) => `<div style="height:${Math.max(1, (r[field] / max) * 100)}%" title="Semaine du ${wk(r.semaine)} : ${num(r[field])}"><span>${r[field] ? num(r[field]) : ""}</span></div>`).join("")}</div><div class="axis">${rows.map((r, i) => `<span>${i % every === 0 ? wk(r.semaine) : ""}</span>`).join("")}</div>`;
+}
+function list(el, rows, max = 8) {
+  rows = rows.filter((r) => r.n > 0).slice(0, max);
+  if (!rows.length) { el.innerHTML = '<p class="muted">Aucune donnée sur la période.</p>'; return; }
+  const top = Math.max(1, ...rows.map((r) => r.n));
+  el.innerHTML = rows.map((r) => `<div class="row"><span class="l">${esc(r.l)}</span><span class="n">${num(r.n)}</span><span class="t"><i style="width:${(r.n / top) * 100}%"></i></span></div>`).join("");
+}
+const fail = (el, s) => { el.innerHTML = `<p class="bad">Indisponible : ${esc(s.error || "erreur")}</p>`; };
+
+function canal(h) {
+  const s = String(h || "").toLowerCase();
+  if (!s) return "Accès direct";
+  if (/chatgpt|openai|perplexity|claude\.ai|anthropic|gemini|bard|copilot|mistral|you\.com|phind|poe\.com|deepseek|grok|meta\.ai/.test(s)) return "Assistants IA";
+  if (/google|bing|duckduckgo|qwant|ecosia|yahoo|yandex|brave|startpage|lilo|baidu/.test(s)) return "Moteurs de recherche";
+  if (/linkedin|lnkd|twitter|^x\.com|t\.co$|facebook|reddit|instagram|youtube|threads|bsky|mastodon|ycombinator/.test(s)) return "Réseaux sociaux";
+  return "Autres sites";
+}
+function ptype(p) {
+  if (p === "/" || p === "") return "Accueil";
+  for (const [re, l] of [[/^\/startup/, "Fiches startup"], [/^\/fonds/, "Fiches fonds"], [/^\/barometre/, "Baromètre"], [/^\/classements/, "Classements"], [/^\/levees/, "Levées"], [/^\/secteur/, "Secteurs"], [/^\/europe/, "Europe"], [/^\/non-dilutif/, "Non dilutif"], [/^\/(assistant-ia|en)/, "MCP et anglais"]]) if (re.test(p)) return l;
+  return "Autres pages";
+}
+const group = (rows, keyFn, f) => { const m = new Map(); rows.forEach((r) => { const k = keyFn(r); m.set(k, (m.get(k) || 0) + (Number(r[f]) || 0)); }); return [...m.entries()].map(([l, n]) => ({ l, n })).sort((a, b) => b.n - a.n); };
+
+function render(d) {
+  $("#per").textContent = `du ${d.periode.since} au ${d.periode.until}`;
+  $("#warn").textContent = !d.analytics ? "Statistiques indisponibles : ajoutez la variable VERCEL_ANALYTICS_TOKEN dans Vercel (voir docs/visibilite.md)." : "";
+  // MCP
+  if (d.mcpWeekly.ok) {
+    const m = new Map();
+    d.mcpWeekly.data.forEach((r) => { const k = String(r.timestamp).slice(0, 10); const o = m.get(k) || { semaine: k, connexions: 0, appels: 0 }; if (r.eventName === "MCP connexion") o.connexions += r.count; if (r.eventName === "MCP outil") o.appels += r.count; m.set(k, o); });
+    const rows = [...m.values()].sort((a, b) => a.semaine.localeCompare(b.semaine));
+    bars($("#chConn"), rows, "connexions"); bars($("#chCalls"), rows, "appels");
+    $("#kConn").textContent = num(rows.reduce((s, r) => s + r.connexions, 0)); $("#kCalls").textContent = num(rows.reduce((s, r) => s + r.appels, 0));
+  } else { fail($("#chConn"), d.mcpWeekly); fail($("#chCalls"), d.mcpWeekly); }
+  if (d.clients.ok) { const c = d.clients.data.filter((r) => r["eventData/client"] !== "Others"); list($("#lClients"), c.map((r) => ({ l: r["eventData/client"], n: r.count }))); $("#kClients").textContent = num(c.filter((r) => r.count > 0).length); } else fail($("#lClients"), d.clients);
+  if (d.tools.ok) list($("#lTools"), d.tools.data.filter((r) => r["eventData/tool"] !== "Others").map((r) => ({ l: r["eventData/tool"], n: r.count })), 10); else fail($("#lTools"), d.tools);
+  // Site
+  if (d.siteWeekly.ok) { const rows = d.siteWeekly.data.map((r) => ({ semaine: String(r.timestamp).slice(0, 10), pv: r.pageviews })); bars($("#chPv"), rows, "pv"); $("#kPv").textContent = num(rows.reduce((s, r) => s + r.pv, 0)); } else fail($("#chPv"), d.siteWeekly);
+  if (d.referrers.ok) {
+    const ch = group(d.referrers.data, (r) => (r.referrerHostname === "Others" ? "Autres sites" : canal(r.referrerHostname)), "pageviews");
+    list($("#lChannels"), ch, 6);
+    $("#kSearch").textContent = num((ch.find((x) => x.l === "Moteurs de recherche") || { n: 0 }).n); $("#kAi").textContent = num((ch.find((x) => x.l === "Assistants IA") || { n: 0 }).n);
+    list($("#lRefs"), d.referrers.data.filter((r) => r.referrerHostname && r.referrerHostname !== "Others").map((r) => ({ l: r.referrerHostname, n: r.pageviews })), 10);
+  } else { fail($("#lChannels"), d.referrers); fail($("#lRefs"), d.referrers); }
+  if (d.paths.ok) list($("#lTypes"), group(d.paths.data, (r) => (r.requestPath === "Others" ? "Autres pages" : ptype(r.requestPath)), "pageviews"), 10); else fail($("#lTypes"), d.paths);
+  // Annuaires en direct
+  if (d.registry.ok) { const r = d.registry.data[0]; $("#reg").innerHTML = r ? `<span class="badge ${r.statut === "active" ? "ok" : "warn"}">${r.statut === "active" ? "Publié" : esc(r.statut)}</span><p class="note">Version ${esc(r.version)}, mise à jour le ${esc(r.mis_a_jour)}.</p>` : '<span class="badge warn">Pas encore listé</span>'; } else fail($("#reg"), d.registry);
+  if (d.glama.ok) $("#glama").innerHTML = d.glama.data.present ? '<span class="badge ok">Fiche en ligne</span><p class="note">À revendiquer avec le compte GitHub Edoouuard (glama.json est prêt).</p>' : '<span class="badge warn">Pas encore importée</span><p class="note">Glama reprend le registre officiel tout seul, en général sous quelques jours.</p>'; else fail($("#glama"), d.glama);
+  renderList(d.liste, d.stockage);
+}
+function renderList(items, canSave) {
+  const done = items.filter((x) => x.statut === "fait").length;
+  $("#progTxt").textContent = `${done} faites sur ${items.length}`; $("#progBar").style.width = (100 * done / items.length) + "%";
+  $("#list").innerHTML = items.slice().sort((a, b) => a.ordre - b.ordre).map((x) => `<tr><td class="muted">${esc(x.groupe)}</td><td>${/^https?:\/\//.test(x.lien || "") ? `<a href="${esc(x.lien)}" target="_blank" rel="noopener">${esc(x.nom)}</a>` : esc(x.nom)}</td><td>${esc(x.action)}</td><td><select data-id="${esc(x.id)}" class="${x.statut === "fait" ? "ok" : x.statut === "en cours" ? "warn" : ""}"${canSave ? "" : " disabled"}>${["à faire", "en cours", "fait"].map((s) => `<option${s === x.statut ? " selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("");
+}
+async function load() {
+  $("#err").textContent = "";
+  const r = await fetch("/api/visibilite?semaines=" + $("#weeks").value, { headers: { Authorization: "Bearer " + token } });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { $("#err").textContent = d.error || "Erreur " + r.status; $("#app").hidden = true; $("#login").hidden = false; if (r.status === 401) sessionStorage.removeItem("avis-token"); return; }
+  sessionStorage.setItem("avis-token", token);
+  $("#login").hidden = true; $("#app").hidden = false;
+  window.__D = d; render(d);
+}
+$("#login").addEventListener("submit", (e) => { e.preventDefault(); token = $("#pw").value; load(); });
+$("#weeks").addEventListener("change", load);
+$("#reload").addEventListener("click", load);
+$("#logout").addEventListener("click", () => { sessionStorage.removeItem("avis-token"); location.reload(); });
+$("#list").addEventListener("change", async (e) => {
+  const s = e.target.closest("select[data-id]"); if (!s) return;
+  $("#saveErr").textContent = "";
+  const r = await fetch("/api/visibilite", { method: "PUT", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify({ id: s.dataset.id, statut: s.value }) });
+  if (!r.ok) { const d = await r.json().catch(() => ({})); $("#saveErr").textContent = "Non enregistré : " + (d.error || r.status); return; }
+  const it = window.__D.liste.find((x) => x.id === s.dataset.id); it.statut = s.value; renderList(window.__D.liste, true);
+});
+if (token) load();
+</script>
+</body>
+</html>
