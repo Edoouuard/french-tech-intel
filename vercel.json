@@ -131,6 +131,10 @@
     {
       "source": "/admin/avis",
       "destination": "/admin/avis.html"
+    },
+    {
+      "source": "/admin/visibilite",
+      "destination": "/admin/visibilite.html"
     }
   ],
   "functions": {

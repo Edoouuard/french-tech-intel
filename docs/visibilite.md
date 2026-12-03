@@ -57,3 +57,11 @@ Si la Search Console affiche « Détectée, actuellement non indexée » :
 - La page d'accueil contient désormais des liens HTML vers 60 fonds, 40 startups récentes et les secteurs : Google découvre les fiches en explorant le site, pas seulement par le plan du site.
 - Chaque fiche fonds a un résumé propre, son portefeuille complet et une FAQ : moins de risque d'être vue comme une page modèle répétée.
 - Les liens depuis d'autres sites (presse, LinkedIn, annuaires) restent ce qui accélère le plus l'exploration d'un site récent.
+
+## Tableau de bord de visibilité (/admin/visibilite)
+
+Page privée du site, même mot de passe que /admin/avis (AVIS_ADMIN_TOKEN). Elle affiche l'usage du serveur MCP, l'audience du site, la fiche du registre officiel et de Glama, et la liste des inscriptions (statuts modifiables, gardés dans le magasin Blob privé).
+
+Pour les statistiques, une seule étape :
+1. Sur vercel.com/account/tokens, créer un jeton (portée : l'équipe du projet, expiration au choix).
+2. Dans le projet Vercel → Settings → Environment Variables, ajouter `VERCEL_ANALYTICS_TOKEN` avec ce jeton (Production, type Sensitive), puis redéployer.
