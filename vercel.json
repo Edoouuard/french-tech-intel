@@ -129,6 +129,14 @@
       "destination": "/api/pages?p=/badge/:kind/:file"
     },
     {
+      "source": "/fabrique",
+      "destination": "/fabrique/index.html"
+    },
+    {
+      "source": "/fabrique/:slug(ia-logiciel|sante|climat-energie|deeptech-industrie|fintech)",
+      "destination": "/fabrique/:slug.html"
+    },
+    {
       "source": "/admin/avis",
       "destination": "/admin/avis.html"
     },
