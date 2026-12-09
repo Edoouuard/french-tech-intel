@@ -32,12 +32,12 @@ const monthsAgo = (n) => { const [y, m] = LAST.split("-").map(Number); const d =
 
 // ---- secteurs (regroupements des secteurs de la base) et correspondance avec la base non dilutive
 const SECTEURS = [
-  { slug: "tous", nom: "Tous secteurs", match: null, nd: null },
-  { slug: "ia-logiciel", nom: "IA et logiciel", match: ["IA", "SaaS", "Cloud & Data", "Cybersécurité", "Cybersecurity", "HRTech", "LegalTech", "EdTech", "PropTech", "E-commerce"], nd: ["numerique"] },
-  { slug: "sante", nom: "Santé", match: ["MedTech", "Biotech", "HealthTech"], nd: ["sante"] },
-  { slug: "climat-energie", nom: "Climat et énergie", match: ["GreenTech", "Energy", "AgriTech", "FoodTech", "Mobility", "Circular Economy"], nd: ["environnement"] },
-  { slug: "deeptech-industrie", nom: "Deeptech et industrie", match: ["DeepTech", "Industry 4.0", "Robotics", "Aerospace", "Defense", "ConTech"], nd: ["deeptech", "industrie"] },
-  { slug: "fintech", nom: "Fintech", match: ["FinTech", "InsurTech"], nd: ["numerique"] },
+  { slug: "tous", nom: "Tous secteurs", dans: "tous secteurs confondus", match: null, nd: null },
+  { slug: "ia-logiciel", nom: "IA et logiciel", dans: "en IA et logiciel", match: ["IA", "SaaS", "Cloud & Data", "Cybersécurité", "Cybersecurity", "HRTech", "LegalTech", "EdTech", "PropTech", "E-commerce"], nd: ["numerique"] },
+  { slug: "sante", nom: "Santé", dans: "en santé", match: ["MedTech", "Biotech", "HealthTech"], nd: ["sante"] },
+  { slug: "climat-energie", nom: "Climat et énergie", dans: "dans le climat et l'énergie", match: ["GreenTech", "Energy", "AgriTech", "FoodTech", "Mobility", "Circular Economy"], nd: ["environnement"] },
+  { slug: "deeptech-industrie", nom: "Deeptech et industrie", dans: "dans la deeptech et l'industrie", match: ["DeepTech", "Industry 4.0", "Robotics", "Aerospace", "Defense", "ConTech"], nd: ["deeptech", "industrie"] },
+  { slug: "fintech", nom: "Fintech", dans: "dans la fintech", match: ["FinTech", "InsurTech"], nd: ["numerique"] },
 ];
 
 // ---- étapes : repères publiés pour la durée et le passage à l'étape suivante
@@ -78,7 +78,7 @@ function stationHtml(sec, et, deals) {
   const link = (href, txt) => (href ? `<a href="${esc(href)}" target="_top">${esc(txt)}</a>` : esc(txt));
   return [
     `<p>${esc(et.quoi)}</p>`,
-    `<p><b>${atStage.length} levées</b> à ce stade en ${esc(sec.nom.toLowerCase())} depuis 2024${recent.length ? `, dont ${recent.length} sur 24 mois` : ""}${med != null ? ` · ticket médian <b>${esc(amt(med))}</b>` : ""}.</p>`,
+    `<p><b>${atStage.length} levées</b> à ce stade ${esc(sec.dans)} depuis 2024${recent.length ? `, dont ${recent.length} sur 24 mois` : ""}${med != null ? ` · ticket médian <b>${esc(amt(med))}</b>` : ""}.</p>`,
     funds.length ? `<p class="fs-h">Fonds les plus présents à ce stade (24 mois)</p><p>${funds.map(([n, k]) => `${link(P.fundUrl(n), n)} <span class="fs-n">${k}</span>`).join(" · ")}</p>` : `<p class="fs-h">Fonds</p><p>Pas assez de levées récentes à ce stade dans ce secteur.</p>`,
     aides.length ? `<p class="fs-h">Aides non dilutives pour ce stade</p><ul class="fs-aides">${aides.map((a) => `<li>${link(a.url, a.nom)}<span class="fs-n">${esc(a.forme || "")}${esc(euro(a.max))}</span></li>`).join("")}</ul><p><a href="/non-dilutif/trouver" target="_top">Toutes les aides adaptées à ton projet →</a></p>` : "",
     `<p class="fs-src">${esc(et.src)}</p>`,
@@ -108,7 +108,7 @@ function specFor(sec) {
   const nav = `<span class="ft-nav"><a href="/" target="_top" class="ft-home"><b>Insights<i>.</i></b></a> La fabrique French Tech · ${SECTEURS.map((s) => (s.slug === sec.slug ? `<b>${esc(s.nom)}</b>` : `<a href="/fabrique/${s.slug === "tous" ? "" : s.slug}">${esc(s.nom)}</a>`)).join(" · ")}</span><span class="ft-stage">Ton stade : ${ETAPES.map((e) => `<a href="?select=${e.id}">${esc(e.nom.replace(/ \(.*\)/, ""))}</a>`).join(" · ")}</span>`;
   return {
     id: sec.slug, title: `${sec.nom} : le parcours de financement`,
-    prompt: `une startup ${sec.slug === "tous" ? "française" : "française en " + sec.nom.toLowerCase()}, de l'amorçage à la croissance`,
+    prompt: `une startup française ${sec.dans}, de l'amorçage à la croissance`,
     product: { name: "startup", unit: "startups", perToken }, demand: { perDay: entries },
     calendar: { shifts: 3, hoursPerShift: 8, startHour: 0 }, sizing: { targetUtil: 0.85 }, release: "takt", seed: 7,
     stations, stages: STAGE_SHAPES, navHtml: nav, speed: 3600, speeds: [600, 3600, 14400],
@@ -116,7 +116,7 @@ function specFor(sec) {
 }
 
 function page(spec, sec) {
-  const desc = `Le parcours de financement d'une startup ${sec.slug === "tous" ? "française" : "en " + sec.nom.toLowerCase()} simulé étape par étape : fonds actifs à chaque stade, aides non dilutives adaptées, taux de passage et délais entre levées.`;
+  const desc = `Le parcours de financement d'une startup française ${sec.dans}, simulé étape par étape : fonds actifs à chaque stade, aides non dilutives adaptées, taux de passage et délais entre levées.`;
   const v = require("crypto").createHash("sha1").update(["app.js", "des.js", "world.js", "kit.js", "look.js", "hud.css"].map((f) => read("fabrique/assets/" + f)).join("")).digest("hex").slice(0, 8);
   const js = (f) => `<script src="/fabrique/assets/${f}?v=${v}"></script>`;
   return `<!doctype html>
@@ -132,7 +132,7 @@ function page(spec, sec) {
 <link rel="icon" href="/icon-192.png">
 <link rel="stylesheet" href="/fabrique/assets/hud.css?v=${v}">
 <style>
-.fs-prompt{display:none}
+.fs-prompt,.fs-corner.tr{display:none}
 .fs-corner.tl{max-width:calc(100vw - 440px);line-height:1.8;pointer-events:auto;font-size:10.5px}
 @media (max-width:900px){.fs-corner.tl{max-width:none;right:16px}}
 .ft-nav,.ft-stage{display:block}.ft-nav a,.ft-stage a{color:inherit;opacity:.72;text-decoration:none;border-bottom:1px dotted currentColor}.ft-nav a:hover,.ft-stage a:hover{opacity:1}
