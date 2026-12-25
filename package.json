@@ -6,7 +6,8 @@
     "rebuild": "node tools/build.js",
     "mcp:test": "node tools/test-mcp.js",
     "check": "node tools/check-data.js",
-    "static": "node tools/static.js"
+    "static": "node tools/static.js",
+    "cloudflare": "CIBLE=cloudflare node tools/static.js && node tools/worker-data.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
@@ -17,5 +18,8 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }

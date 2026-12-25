@@ -1,7 +1,8 @@
 // Génère le site complet en fichiers statiques dans _site/, pour un hébergement sans serveur (GitHub Pages).
 //   npm run static
 // Les adresses restent identiques : /startup/korben est servi par startup/korben.html.
-// Non repris, faute de serveur : /mcp, /api/*, /admin/*. Un bandeau le signale sur les pages concernées.
+//   npm run cloudflare  (CIBLE=cloudflare) : même site, avec le serveur MCP de worker/index.js, sans bandeau.
+// Non repris : le formulaire d'avis et /admin. Sur GitHub Pages, /mcp non plus : un bandeau le signale.
 const fs = require("fs");
 const path = require("path");
 const { createPages } = require("../lib/pages.js");
@@ -9,6 +10,7 @@ const { createNonDilutif } = require("../lib/nondilutif.js");
 
 const root = path.join(__dirname, "..");
 const out = path.join(root, "_site");
+const CF = process.env.CIBLE === "cloudflare";
 const HOST = "www.insights-french-tech.com";
 const SITE = "https://" + HOST;
 const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
@@ -32,7 +34,7 @@ function adapt(html, p) {
     .replace(/ ou <button class="linkbtn"[^>]*data-avis[^>]*>[^<]*<\/button>/g, "")
     .replace("</head>", "<style>[data-avis]{display:none!important}</style></head>");
   if (!ownOg(p)) html = html.split(`${SITE}/og${ogOf(p)}`).join(`${SITE}/og/index.png`);
-  if (MCP_PAGES.has(p)) html = html.replace(/<body[^>]*>/, (m) => m + NOTE(p.startsWith("/en")));
+  if (!CF && MCP_PAGES.has(p)) html = html.replace(/<body[^>]*>/, (m) => m + NOTE(p.startsWith("/en")));
   return html;
 }
 
@@ -42,8 +44,8 @@ fs.rmSync(path.join(out, "assets", "slogos"), { recursive: true, force: true });
 fs.rmSync(path.join(out, "assets", "startup-logos.js"), { force: true });
 fs.cpSync(path.join(root, "non-dilutif"), path.join(out, "non-dilutif"), { recursive: true });
 for (const f of fs.readdirSync(root)) if (/\.png$|^manifest\.json$|^robots\.txt$|^google[0-9a-f]+\.html$|^[0-9a-f]{32}\.txt$/.test(f)) fs.copyFileSync(path.join(root, f), path.join(out, f));
-write(".nojekyll", "");
-write("CNAME", HOST + "\n");
+if (CF) write("_headers", "/assets/*.js\n  Cache-Control: public, max-age=31536000, immutable\n/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/og/*\n  Cache-Control: public, max-age=86400\n");
+else { write(".nojekyll", ""); write("CNAME", HOST + "\n"); }
 write("index.html", adapt(read("index.html"), "/"));
 write("404.html", `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>Page introuvable | Insights French Tech</title><p style="font-family:system-ui;padding:40px">Page introuvable. <a href="/">Retour à l'accueil</a></p></html>`);
 
