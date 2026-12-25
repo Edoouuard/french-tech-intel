@@ -27,10 +27,10 @@ const DATA = "<!-- DONNÉES : lignes mises à jour chaque semaine (LD_BASE = lev
 const head = `<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<link rel="manifest" href="manifest.json">\n<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="apple-touch-icon.png">\n<meta name="theme-color" content="#0A1D30">\n`;
 const body = shell
   .replace("<!--@@DATA@@-->", () => DATA)
-  .replace("<!--@@LIB@@-->", '<script src="assets/insights-lib.js"></script>')
-  .replace("<!--@@VEH@@-->", '<script src="assets/vehicles.js"></script>\n<script src="assets/public-profiles.js"></script>\n<script src="assets/followons.js"></script>')
-  .replace("<!--@@LOGOS@@-->", '<script src="assets/logos.js"></script>')
-  .replace("<!--@@APP@@-->", '<script src="assets/app.js"></script>');
+  .replace("<!--@@LIB@@-->", '<script src="assets/insights-lib.js?v=20261225"></script>')
+  .replace("<!--@@VEH@@-->", '<script src="assets/vehicles.js?v=20261225"></script>\n<script src="assets/public-profiles.js?v=20261225"></script>\n<script src="assets/followons.js?v=20261225"></script>')
+  .replace("<!--@@LOGOS@@-->", '<script src="assets/logos.js?v=20261225"></script>')
+  .replace("<!--@@APP@@-->", '<script src="assets/app.js?v=20261225"></script>');
 const body2 = body;
 const split = body2.indexOf("</style>") + "</style>".length;
 const analytics = `\n<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>`;
