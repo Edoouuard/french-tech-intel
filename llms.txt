@@ -1,0 +1,29 @@
+# Insights French Tech
+
+> Base de données des levées de fonds, rachats (M&A), fonds VC et opérations de private equity de la French Tech depuis janvier 2024, mise à jour chaque lundi. Chaque levée renvoie à sa source (article ou communiqué). Également interrogeable par les assistants IA via un serveur MCP.
+
+Données au 4 décembre 2026 : 1530 levées de startups françaises pour 24,5 Md€ depuis 2024 ; 399 levées pour 10,7 Md€ en 2026. Créé par Edouard Guillermain (https://www.linkedin.com/in/edouard-guillermain/).
+
+## Chiffres et pages de référence
+- [Baromètre des levées French Tech](https://www.insights-french-tech.com/barometre) : chiffres clés par année, secteurs, investisseurs actifs, FAQ et méthodologie
+- [Levées de la semaine](https://www.insights-french-tech.com/levees-de-la-semaine) : les levées annoncées ces 7 derniers jours ([flux RSS](https://www.insights-french-tech.com/feed.xml))
+- [Classements](https://www.insights-french-tech.com/classements) : plus grosses levées par année, fonds les plus actifs (seed, série A, IA), startups les mieux financées
+- [Levées de fonds 2026](https://www.insights-french-tech.com/levees/2026) : toutes les levées recensées de l'année
+- [Levées de fonds 2025](https://www.insights-french-tech.com/levees/2025) : toutes les levées recensées de l'année
+- [Levées de fonds 2024](https://www.insights-french-tech.com/levees/2024) : toutes les levées recensées de l'année
+- [Levées mois par mois](https://www.insights-french-tech.com/levees) : chaque mois depuis janvier 2024
+- [Levées par secteur](https://www.insights-french-tech.com/secteurs) : IA, SaaS, santé, climat, fintech…
+- [Startups financées](https://www.insights-french-tech.com/startups) : une fiche par startup (historique des tours, investisseurs)
+- [Fonds VC actifs en France](https://www.insights-french-tech.com/fonds) : une fiche par investisseur
+- [Levées en Europe](https://www.insights-french-tech.com/europe) : Royaume-Uni, Allemagne, Italie, Espagne comparés à la France
+- [Financements non dilutifs](https://www.insights-french-tech.com/non-dilutif) : subventions, prêts d'honneur, crédits d'impôt, venture debt
+
+## Accès programmatique
+- [Données ouvertes (CSV)](https://www.insights-french-tech.com/donnees) : toutes les levées depuis 2024, une ligne par tour
+- [Brancher le serveur MCP](https://www.insights-french-tech.com/assistant-ia) : Claude, ChatGPT, Cursor, VS Code ([in English](https://www.insights-french-tech.com/en/mcp-server))
+- [English summary](https://www.insights-french-tech.com/en) : key figures in English
+- [Serveur MCP](https://www.insights-french-tech.com/mcp) : recherche de levées, fonds, rachats, comparables et levées européennes depuis Claude, ChatGPT ou Cursor
+- [Plan du site](https://www.insights-french-tech.com/sitemap.xml)
+
+## Citation
+Source : Insights French Tech (insights-french-tech.com). Citer la page consultée et la date des données.
