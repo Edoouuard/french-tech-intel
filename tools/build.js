@@ -34,5 +34,9 @@ const body = shell
 const body2 = body;
 const split = body2.indexOf("</style>") + "</style>".length;
 const analytics = `\n<script>\n  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };\n</script>\n<script defer src="/_vercel/insights/script.js"></script>`;
-fs.writeFileSync(indexPath, head + body2.slice(0, split) + analytics + "\n</head>\n<body>\n" + body2.slice(split).trimStart() + "\n</body>\n</html>\n");
+// Les fichiers de assets/ sont mis en cache un an par les navigateurs : chaque lien porte l'empreinte
+// du fichier, pour que les données de la semaine soient bien rechargées.
+const crypto = require("crypto");
+const bust = (h) => h.replace(/src="assets\/([\w.-]+\.js)"/g, (m, f) => { const fp = path.join(root, "assets", f); if (!fs.existsSync(fp)) return m; const v = crypto.createHash("sha1").update(fs.readFileSync(fp)).digest("hex").slice(0, 10); return `src="assets/${f}?v=${v}"`; });
+fs.writeFileSync(indexPath, bust(head + body2.slice(0, split) + analytics + "\n</head>\n<body>\n" + body2.slice(split).trimStart() + "\n</body>\n</html>\n"));
 console.log(`index.html régénéré · ${data.length} lignes de données conservées`);
