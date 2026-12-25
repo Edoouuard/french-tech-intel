@@ -5,7 +5,8 @@
   "scripts": {
     "rebuild": "node tools/build.js",
     "mcp:test": "node tools/test-mcp.js",
-    "check": "node tools/check-data.js"
+    "check": "node tools/check-data.js",
+    "static": "node tools/static.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

@@ -1,0 +1,38 @@
+name: Site statique (GitHub Pages)
+
+# Régénère le site à chaque changement sur master et le publie sur la branche gh-pages.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --check assets/app.js && npm run check
+      - run: npm run static
+      - name: Publier sur gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd _site
+          git init -q -b gh-pages
+          git config user.name "site-statique"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "Site généré depuis ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" gh-pages
